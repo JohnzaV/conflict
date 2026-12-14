@@ -1,0 +1,1365 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#10191f">
+  <meta name="description" content="SimCity Conflict Lab. Dva lety ve stejné hladině, odhad pořadí a jedna zatáčka na rozstup 7 až 10 NM.">
+  <title>SimCity · Conflict Lab 2.1</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2310191f'/%3E%3Ccircle cx='32' cy='32' r='21' stroke='%2370e0c3' stroke-width='3' fill='none'/%3E%3Cpath d='M32 11V32L48 42' stroke='%2370e0c3' stroke-width='3' fill='none'/%3E%3C/svg%3E">
+  <style>
+  :root{color-scheme:dark;--bg:#10191f;--panel:#172229;--panel-2:#1d2b33;--radar:#101c23;--line:#2c3c45;--text:#e5ecee;--muted:#a0b0b8;--dim:#72848e;--mint:#83e5ca;--mint-dark:#193e37;--orange:#f3be84;--blue:#8ebdff;--danger:#ff8c90;--font:Inter,ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;--mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 var(--font);-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit}
+button{cursor:pointer}
+button:disabled{opacity:.42;cursor:not-allowed}
+button,select,input{outline-offset:4px}
+button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible,canvas:focus-visible{outline:2px solid var(--mint)}
+button{color:inherit}
+button svg,svg.icon{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+button{border:0}
+button:hover{filter:brightness(1.13)}
+select{appearance:none;background:var(--panel-2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='m1 1 5 5 5-5' fill='none' stroke='%23a0b0b8' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 13px center;color:var(--text);padding:11px 33px 11px 12px;border:1px solid var(--line);border-radius:6px;max-width:100%}
+input[type=number],input[type=text]{min-width:0;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:10px 12px;width:100%}
+input[type=checkbox]{accent-color:var(--mint);width:16px;height:16px;flex-shrink:0}
+p,h1,h2,h3{margin:0}
+h2{font-size:26px;font-weight:600;letter-spacing:-.7px;line-height:1.25}
+h3{font-size:16px;font-weight:600}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.subtle{color:var(--muted);font-size:14px}
+.tiny{color:var(--muted);font-size:12px;line-height:1.5}
+.section-label{color:var(--muted);font-size:12px;font-weight:650;letter-spacing:1.5px;line-height:1.6}
+.icon-defs{position:absolute;width:0;height:0;overflow:hidden}
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+[hidden]{display:none!important}
+.topbar{height:88px;padding:0 28px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}
+.brand{display:flex;gap:14px;align-items:center}
+.brand>svg{width:39px;height:39px;fill:none;stroke:var(--mint);stroke-width:1.2;color:var(--mint)}
+.brand h1{font-size:20px;font-weight:650;letter-spacing:2px;line-height:1.3}
+.brand h1 span{font-weight:400;color:var(--mint);margin-left:7px}
+.brand p{font-size:12px;color:var(--muted);letter-spacing:.3px;margin-top:3px}
+.header-actions{display:flex;align-items:center;gap:15px}
+.version{font-size:11px;letter-spacing:1.2px;color:var(--dim);margin-right:15px}
+.quiet,.icon-button,.tool-button{display:inline-flex;align-items:center;justify-content:center;gap:7px;background:transparent;border-radius:5px;font-size:14px;padding:9px 10px;color:var(--muted)}
+.quiet:hover,.icon-button:hover,.tool-button:hover{background:#ffffff08;color:var(--text)}
+.icon-button{width:36px;height:36px;padding:7px}
+.strips{display:flex;flex-direction:column;gap:10px}
+.strip{padding:12px;background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--flight-color);border-radius:6px;cursor:pointer;text-align:left;width:100%;transition:background .15s,border-color .15s}
+.strip.active{background:#23323a;border-top-color:#5f797e;border-right-color:#5f797e;border-bottom-color:#5f797e}
+.strip.done{opacity:.6}
+.strip-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.strip-top strong{font:600 16px var(--mono);letter-spacing:.4px;color:var(--flight-color)}
+.strip-top span{font-size:12px;color:var(--muted)}
+.strip-data{display:flex;gap:11px;margin:12px 0 8px;align-items:center;font:14px var(--mono)}
+.strip-data b{font-weight:500}
+.strip-data .strip-speed{margin-left:auto;color:var(--muted);font-size:12px}
+.strip-route{display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--muted);font-size:12px}
+.strip-route .route-label{font-family:var(--mono)}
+.strip-mode{font-size:10px;letter-spacing:.9px;color:var(--flight-color)}
+.radar-panel{border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--panel);min-width:0}
+.radar-toolbar{height:53px;padding:0 15px;display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line)}
+.radar-title{display:flex;gap:8px;align-items:center;font-size:11px;font-weight:550;letter-spacing:1px;white-space:nowrap}
+.live-dot{width:6px;height:6px;border-radius:50%;background:var(--mint)}
+.frequency{font-size:12px;color:var(--muted);margin-left:3px;letter-spacing:0}
+.radar-tools{display:flex;align-items:center;gap:5px}
+.tool-button{font-size:12px;padding:6px;gap:6px;white-space:nowrap}
+.tool-button svg{width:15px;height:15px}
+.tool-button[aria-pressed=true]{color:var(--mint);background:var(--mint-dark)}
+.toggle-track{width:22px;height:12px;border:1px solid #71848d;border-radius:8px;position:relative;display:block}
+.toggle-track:after{content:"";width:6px;height:6px;background:#a0b0b8;position:absolute;left:2px;top:2px;border-radius:50%}
+[aria-pressed=true] .toggle-track{border-color:var(--mint)}
+[aria-pressed=true] .toggle-track:after{left:12px;background:var(--mint)}
+.command-panel{border:1px solid var(--line);border-radius:8px;background:var(--panel);overflow:hidden}
+.segmented{display:flex;background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:3px;gap:3px}
+.segmented button{flex:1;background:none;color:var(--muted);border-radius:3px;padding:6px 3px;font-size:12px;white-space:nowrap}
+.segmented button[aria-pressed=true]{background:#33464e;color:var(--text)}
+  body{font-size:15px;line-height:1.45}
+h2{font-size:18px;letter-spacing:-.3px}
+button{transition:background .12s,border-color .12s,color .12s;touch-action:manipulation}
+button:hover:disabled{filter:none}
+button svg{width:17px;height:17px}
+.topbar{height:74px;padding:0 clamp(16px,2.1vw,38px)}
+.brand h1{font-size:18px;letter-spacing:1.8px}
+.brand>svg{width:36px;height:36px}
+.brand p{font-size:12px;margin:2px 0 0}
+.header-actions{gap:16px}
+.version{margin:0;color:var(--muted)}
+.secondary,.primary{display:inline-flex;align-items:center;justify-content:center;gap:12px;font-size:14px;font-weight:600;line-height:1.4;padding:10px 14px;border:1px solid transparent;border-radius:5px}
+.primary{background:var(--mint);color:#10372d}
+.secondary{background:var(--panel-2);color:var(--text);border-color:#3a525c}
+.secondary:hover{border-color:var(--mint);color:var(--mint)}
+.workspace{max-width:2020px;margin:auto;padding:18px clamp(14px,1.8vw,34px);display:grid;grid-template-areas:"left radar answer";grid-template-columns:clamp(210px,16.5vw,276px) minmax(0,1fr) clamp(285px,22vw,340px);gap:clamp(14px,1.6vw,32px);align-items:start}
+.brief-panel{grid-area:left;display:flex;flex-direction:column;gap:19px;min-width:0;padding:3px 0 0}
+.section-label{font-size:11px;letter-spacing:1.35px;font-weight:650;line-height:1.4}
+.exercise select{display:block;width:100%;margin:8px 0;background-color:var(--panel);font-weight:550;font-size:15px}
+.exercise .subtle,.rules .subtle{font-size:13px;line-height:1.55}
+.traffic,.rules,.results{padding-top:16px;border-top:1px solid var(--line)}
+.traffic-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.traffic-heading span{font-size:12px;color:var(--muted)}
+.strip{padding:11px 12px 10px}
+.strip-data{margin:9px 0;font-size:13px;justify-content:space-between;gap:5px}
+.strip-data .strip-speed{margin-left:0}
+.strip-top strong{letter-spacing:.3px}
+.strip-route .route-label{display:flex;align-items:center;gap:6px;color:#a6bbc5}
+.strip-route .route-label svg{width:13px;height:13px}
+.strip-route .strip-mode{letter-spacing:.6px}
+.strip:hover{background:#1e303a}
+.strip:disabled{opacity:1;cursor:default;filter:none}
+.strip.active{background:#21343e;box-shadow:inset 1px 0 var(--flight-color)}
+.rule-line{display:flex;align-items:center;gap:8px;font:600 13px var(--mono);color:#ef9da2;margin:13px 0 4px}
+.restricted-mark{width:14px;height:14px;display:inline-block;background:#6b2b3240;border:1.5px solid #d27b82;clip-path:polygon(0 0,85% 0,100% 80%,15% 100%);transform:rotate(-8deg)}
+.tag{color:var(--mint);background:var(--mint-dark);font-size:11px;line-height:1;padding:5px 7px;border-radius:4px;white-space:nowrap;letter-spacing:.4px}
+.rule-line .tag{margin-left:auto;background:#432b32;color:#ffadb1;font:10px var(--mono)}
+.rules .mono{font-size:12px;color:#bbbfc3;margin:0 0 9px 22px}
+dl{margin:10px 0}
+dl>div{display:flex;align-items:baseline;gap:6px;justify-content:space-between;margin:6px 0;font-size:13px;color:var(--muted)}
+dd{margin:0;font:14px var(--mono);color:var(--text);white-space:nowrap}
+.results .tiny{font-size:11px;color:#8298a3}
+.radar-panel{grid-area:radar;display:flex;flex-direction:column;min-width:0;container-type:inline-size}
+.radar-toolbar{height:48px;flex-shrink:0;gap:5px;padding:0 14px}
+.radar-title{letter-spacing:1.15px}
+.radar-tools{gap:6px}
+.svControls{display:flex;gap:6px;align-items:center}
+.svScale{display:grid;grid-template-columns:repeat(6,1fr);padding:2px;gap:2px;background:var(--bg);border:1px solid #334852;border-radius:5px}
+.svScale button{background:transparent;color:#bfd0d8;font:600 13px var(--mono);border-radius:3px;min-width:26px;height:26px;padding:0 6px}
+.svScale button:hover{background:#29404c;color:var(--text)}
+.svScale button[aria-pressed=true]{background:var(--mint);color:#10372d}
+.svScale button:focus-visible{outline-offset:1px}
+.svUnit{font:12px var(--mono);color:var(--muted)}
+.vectorShort{display:none}
+.tool-button{padding:7px;line-height:1.2}
+.radar-screen{background:var(--radar);position:relative;min-width:0;height:clamp(493px,calc(100dvh - 225px),1260px);overflow:hidden}
+.radar-screen canvas{display:block;width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none}
+#radarFoot{border-top:1px solid var(--line);font-size:13px}
+.brief-foot,.transport{display:flex;align-items:center;padding:11px 16px;min-height:59px;gap:12px}
+.brief-foot{justify-content:space-between}
+.brief-foot>div{display:flex;align-items:center;gap:9px;white-space:nowrap}
+.brief-foot .section-label{font-size:10px}
+.brief-foot b{font-size:15px;font-weight:550;color:var(--mint)}
+.brief-foot .subtle{font-size:12px;text-align:right}
+.transport{gap:8px}
+.transport button,.transport select{font-size:12px;padding:8px;gap:5px}
+.transport .primary{min-width:92px}
+.transport select{padding-right:23px;background-position:right 7px center;background-size:9px}
+.transport .icon-button{width:28px;height:30px}
+#clock{font-size:15px;margin-right:3px}
+.trackbar{position:relative;display:flex;align-items:center;flex:1;min-width:40px;height:26px;margin:0 4px}
+.trackbar input{width:100%;min-width:0;height:5px;cursor:pointer;accent-color:var(--mint);margin:0}
+#cpaTick{position:absolute;height:13px;border-left:1px solid var(--mint);top:6px;pointer-events:none}
+body.wide{overflow:hidden}
+body.wide .radar-panel{position:fixed;inset:0;z-index:10;border-radius:0}
+body.wide .radar-screen{flex:1;height:auto}
+.command-panel{grid-area:answer;padding:19px 17px 11px;min-width:0}
+.panel-title{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.panel-title h2{font-size:18px;font-weight:600}
+fieldset{padding:0;margin:20px 0 0;border:0;min-inline-size:0}
+legend{display:flex;gap:8px;align-items:center;font-size:14px;font-weight:500;line-height:1.45;padding:0;margin-bottom:10px;color:#dfe9ed}
+legend b{font:12px var(--mono);color:var(--mint);width:20px;height:20px;display:grid;place-items:center;flex-shrink:0;background:#1a3b36;border-radius:50%}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pair button,.readout button{border:1px solid #344952;background:var(--panel-2);padding:10px 5px;border-radius:5px;font:600 14px var(--mono);color:var(--flight-color,var(--text))}
+.pair button:hover,.readout button:hover{border-color:#5d7a88}
+.pair button[aria-pressed=true]{border-color:var(--flight-color,var(--mint));color:var(--flight-color,var(--mint));background:var(--sel,#1b3c37);box-shadow:inset 0 0 0 .45px var(--flight-color,var(--mint))}
+.manoeuvre{margin-top:22px}
+.segmented button{font-size:13px;line-height:1.35;padding:7px 3px}
+.segmented button[aria-pressed=true]{background:#2b404b;color:#f1f6f7}
+.direction{margin-top:11px}
+.direction button{display:inline-flex;gap:6px;justify-content:center;align-items:center;font:14px var(--font);padding:9px 5px}
+.readout{display:flex;align-items:center;gap:8px;margin:15px 0 0}
+.readout label{display:flex;align-items:center;justify-content:center;flex:1;gap:2px;background:#101b22;border-radius:5px;border:1px solid #3b5360;padding:5px 1px;height:54px}
+.readout label:focus-within{border-color:var(--mint)}
+.readout label>span:last-child{font:23px var(--mono);color:#93adb9;margin-top:-9px}
+.readout input[type=text]{font:32px/1.1 var(--mono);letter-spacing:1.5px;width:3.34ch;text-align:center;padding:0;background:transparent;border:0;outline:none}
+.readout button{padding:10px 5px;width:21%;font-weight:500}
+#instruction{text-align:center;color:#abc3ce;font-size:12px;line-height:18px;margin:10px 0 0}
+#error{color:var(--danger);font-size:13px;margin-top:8px}
+.send{width:100%;justify-content:space-between;margin-top:18px;padding:12px 14px}
+kbd{font:11px var(--mono);border:1px solid #39716670;border-radius:4px;padding:2px 5px}
+.demo{width:100%;font-size:13px;padding:11px 5px;margin:3px 0 0}
+#switchView{margin-top:17px}
+#switchView button{font-size:12px}
+#assessment section{margin-top:17px;border-top:1px solid var(--line);padding-top:15px}
+#assessment .call{font:600 15px var(--mono);letter-spacing:.2px;margin:0 0 5px}
+#assessment .subtle{font-size:13px;line-height:1.5}
+#assessment .section-label{margin-bottom:10px}
+#assessment .big{font:500 29px var(--mono);line-height:1.15;margin:0 0 6px}
+#assessment .timing{margin:5px 0 0;font:13px var(--mono)}
+#assessment .timing div{font:13px var(--mono);margin:5px 0}
+#assessment dd{font-size:13px}
+#assessment .outcome{font-size:14px;line-height:1.45;margin:4px 0;font-weight:600}
+#assessment .zone-report{display:flex;gap:6px;align-items:baseline;flex-wrap:wrap;font-size:13px;margin-top:12px}
+.good{color:var(--mint)}.warn{color:var(--orange)}.bad{color:var(--danger)}
+#assessment button.textLink{color:var(--danger);background:transparent;font:13px var(--mono);text-decoration:underline;text-underline-offset:3px;padding:0}
+dialog{background:var(--panel);color:var(--text);border:1px solid #39515c;box-shadow:0 14px 90px #0007;border-radius:9px;width:min(560px,94vw);padding:21px 24px;max-height:88dvh}
+dialog::backdrop{background:#061016c9}
+dialog .panel-title{margin-bottom:16px}
+dialog p{font-size:14px;line-height:1.56;color:#bdcdd5;margin:6px 0 15px}
+dialog h3{color:var(--mint);font-size:14px}
+dialog .send{justify-content:center;padding:10px}
+
+@media(max-height:820px) and (min-width:1001px){
+ .topbar{height:62px}
+ .workspace{padding-top:13px;padding-bottom:13px}
+ .radar-screen{height:max(473px,calc(100dvh - 200px))}
+ .radar-toolbar{height:45px}
+ .brief-panel{gap:14px}
+ .traffic,.rules,.results{padding-top:12px}
+ .exercise select{margin:6px 0;padding-top:9px;padding-bottom:9px}
+ .strip-data{margin:6px 0}
+ .strip{padding-top:9px;padding-bottom:8px}
+ .command-panel{padding-top:15px}
+ fieldset,.manoeuvre{margin-top:16px}
+ #assessment section{margin-top:12px;padding-top:12px}
+}
+@media(min-width:1001px) and (max-width:1190px){
+ .workspace{grid-template-columns:202px minmax(0,1fr) 270px;gap:12px;padding-left:12px;padding-right:12px}
+ .command-panel{padding-left:12px;padding-right:12px}
+ .strip{padding-inline:9px}
+ .brief-foot{gap:10px;padding:10px}
+ .brief-foot>div{display:block}
+ .brief-foot b{display:block}
+ .brief-foot .subtle{max-width:230px}
+ .radar-toolbar{padding-inline:9px}
+ .radar-tools{gap:3px}
+}
+@media(max-width:1000px){
+ .workspace{grid-template-columns:minmax(0,1fr) 272px;grid-template-areas:"radar answer" "left left";gap:14px;padding:14px}
+ .brief-panel{display:grid;grid-template-columns:1fr 1.8fr;gap:14px 22px}
+ .traffic{border:0;padding:0}
+ .strips{display:grid;grid-template-columns:1fr 1fr}
+ .radar-screen{height:clamp(470px,calc(100dvh - 220px),740px)}
+ .command-panel{padding:16px 13px 10px}
+ .brief-foot .section-label{display:none}
+ .brief-foot .subtle{max-width:265px}
+ .radar-toolbar{padding-inline:10px}
+ .header-actions{gap:8px}
+ .frequency{display:none}
+}
+@media(max-width:1090px){
+ .transport{padding-inline:10px;gap:5px}
+ .transport .primary{min-width:31px}
+ .transport .primary span{display:none}
+}
+@media(max-width:780px){
+ .topbar{height:60px;padding:0 12px}
+ .brand>svg{width:26px;height:26px}
+ .brand{gap:8px}
+ .brand p,.version,.quiet#help span{display:none}
+ .brand h1{font-size:14px;letter-spacing:1.2px}
+ .brand h1 span{margin-left:2px}
+ .header-actions{gap:6px}
+ .header-actions .secondary{font-size:13px;padding:8px;gap:6px}
+ .workspace{display:flex;flex-direction:column;align-items:stretch;padding:10px;gap:10px}
+ .radar-panel{order:1}
+ .brief-panel{display:contents}
+ .exercise{order:0;display:flex;gap:10px;align-items:center;padding:0 3px}
+ .exercise select{width:auto;flex:1;padding-top:7px;padding-bottom:7px;margin:0;font-size:14px}
+ .exercise p{display:none}
+ .traffic{order:2}
+ .traffic-heading{display:none}
+ .strips{gap:8px}
+ .strip{padding:7px 10px}
+ .strip-data{margin:5px 0 2px;gap:5px;font-size:12px}
+ .strip-top strong{font-size:14px}
+ .strip-top span,.strip-data .strip-speed{font-size:11px}
+ .strip-mode,.strip .flevel{display:none}
+ .strip-route .route-label{font-size:11px;gap:4px}
+ .command-panel{order:3;padding:14px}
+ .rules{order:4}.results{order:5}
+ .rules,.results{padding:12px 4px 0}
+ .radar-toolbar{height:41px}
+ .radar-screen{height:clamp(340px,100vw,650px)}
+ .brief-foot{min-height:38px;padding:7px 10px}
+ .brief-foot b{font-size:13px}
+ .brief-foot .subtle{font-size:11px}
+ .brief-foot .section-label{display:block;font-size:9px}
+ .transport{min-height:42px;padding-block:6px}
+ .transport select{font-size:12px}
+ .transport #clock{font-size:13px}
+ #command{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+ #command>*{grid-column:1/-1}
+ #command fieldset{margin:0}
+ #command fieldset:not(.manoeuvre){grid-column:auto}
+ #command .send,#command .demo{margin:0}
+ #command .demo{padding:3px 4px}
+ .manoeuvre{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:10px}
+ .manoeuvre .segmented,.manoeuvre .direction{grid-column:1}
+ .direction{margin:0}
+ .readout{grid-column:2;grid-row:1;margin:0}
+ #instruction{grid-column:2;grid-row:2;margin:0}
+ legend{font-size:13px}
+ .rule-line .tag{margin-left:5px}
+ .rules .mono{margin-left:0}
+}
+@media(max-width:560px){
+ .topbar{padding:0 10px;height:55px}
+ .brand h1{font-size:13px;letter-spacing:1px}
+ .brand>svg{display:none}
+ .header-actions .secondary svg{display:none}
+ .header-actions .secondary{padding:8px 7px;font-size:12px}
+ .header-actions .quiet{padding:6px}
+ .radar-toolbar{padding-inline:8px}
+ .radar-title{font-size:10px;gap:6px}
+ .radar-tools{gap:3px}
+ .tool-button{font-size:11px;gap:4px;padding:7px 5px}
+ .radar-tools #routeBtn svg{display:none}
+ .brief-foot .subtle{max-width:170px}
+ .strip{padding:7px 8px}
+ #command{display:flex;flex-direction:column;gap:15px}
+ .manoeuvre{display:block}
+ .direction,.readout,#instruction{margin-top:9px}
+ .command-panel{padding:15px}
+ legend{margin-bottom:7px}
+ .rules,.results{padding-inline:6px}
+ .panel-title h2{font-size:16px}
+ .pair button{font-size:14px}
+ .readout input[type=text]{font-size:28px}
+ .readout label{height:46px}
+ .transport{padding:5px 7px}
+ .transport .icon-button{width:24px;padding:3px}
+ .transport button{padding:7px}
+}
+@media(max-width:375px){
+ .topbar{padding:0 8px}
+ .brand h1{font-size:11px}
+ .workspace{padding:7px}
+ .brief-foot .section-label{display:none}
+ .strip-top strong{font-size:13px}
+ .strip-data{font-size:11px}
+ .tool-button{padding-inline:4px}
+ .radar-title{letter-spacing:.5px}
+ .toggle-track{display:none}
+ .transport .icon-button{display:none}
+}
+@media(orientation:landscape) and (max-height:540px){
+ body.wide .radar-toolbar{height:38px}
+ body.wide .brief-foot{min-height:36px;padding:5px 12px}
+}
+@container (max-width:665px){
+ .radar-toolbar .frequency{display:none}
+ .radar-toolbar{padding-inline:9px}
+ .radar-tools{gap:4px}
+}
+@container (max-width:568px){
+ .vectorLong{display:none}
+ .vectorShort{display:block}
+ .svControls{gap:4px}
+ .radar-tools #routeBtn svg{display:none}
+}
+@container (max-width:490px){
+ .radar-panel .radar-toolbar,body.wide .radar-panel .radar-toolbar{height:auto;flex-wrap:wrap;row-gap:4px;padding:4px 9px 8px}
+ .radar-title{margin-right:auto}
+ .radar-tools{display:contents}
+ .svControls{order:3;flex:1 0 100%;gap:7px;justify-content:space-between}
+ .svScale{flex:1}
+ .svScale button{min-width:0;height:30px;font-size:14px;padding:0}
+ .vectorShort{display:none}
+ .vectorLong{display:block}
+ .svControls #vectorBtn{padding:9px 6px}
+}
+@container (max-width:340px){
+ .svControls .vectorLong{display:none}
+ .svControls .vectorShort{display:block}
+ .svControls .toggle-track{display:block}
+ .svControls{gap:4px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+  </style>
+</head>
+<body>
+<svg class="icon-defs" aria-hidden="true"><defs>
+  <symbol id="helpIcon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 0 1 6 0c0 2-3 2-3 4M12 16v1"/></symbol>
+  <symbol id="routeIcon" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2"/><circle cx="18" cy="18" r="2"/><path d="M6 8v7a3 3 0 0 0 3 3h7M8 6h7a3 3 0 0 1 3 3v3"/></symbol>
+  <symbol id="nextIcon" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
+  <symbol id="playIcon" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7Z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="pauseIcon" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="3"/></symbol>
+  <symbol id="returnIcon" viewBox="0 0 24 24"><path d="M5 8a8 8 0 1 1-1 7M5 3v5h5"/></symbol>
+  <symbol id="turnL" viewBox="0 0 24 24"><path d="M5 9h8a6 6 0 0 1 6 6v5M10 4 5 9l5 5"/></symbol>
+  <symbol id="turnR" viewBox="0 0 24 24"><path d="M19 9h-8a6 6 0 0 0-6 6v5M14 4l5 5-5 5"/></symbol>
+  <symbol id="closeIcon" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+  <symbol id="fullIcon" viewBox="0 0 24 24"><path d="M4 10V4h6M14 4h6v6M20 14v6h-6M10 20H4v-6"/></symbol>
+  <symbol id="shrinkIcon" viewBox="0 0 24 24"><path d="M10 4v6H4M14 4v6h6M10 20v-6H4M14 20v-6h6"/></symbol>
+</defs></svg>
+<header class="topbar">
+  <div class="brand"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="14"/><circle cx="18" cy="18" r="7"/><path d="M18 4v14l11 6"/><circle cx="26" cy="11" r="2" fill="currentColor" stroke="none"/></svg><div><h1>SIMCITY <span>CONFLICT LAB</span></h1><p>Vektorování ve stejné hladině</p></div></div>
+  <div class="header-actions">
+    <span class="version mono" id="counter"></span>
+    <button class="quiet" id="help" aria-label="Nápověda"><svg><use href="#helpIcon"/></svg><span>Nápověda</span></button>
+    <button id="new" class="secondary">Nová situace <svg><use href="#nextIcon"/></svg></button>
+  </div>
+</header>
+<main class="workspace">
+  <aside class="brief-panel">
+    <section class="exercise">
+      <label class="section-label" for="exercise">CVIČENÍ</label>
+      <select id="exercise">
+        <option value="all">Celá růžice</option><option value="cap">Křížení nad CAP</option>
+        <option value="other">Mimo CAP</option><option value="zone" selected>U RESTRICTED</option>
+      </select>
+      <p class="subtle" id="scope"></p>
+    </section>
+    <section class="traffic">
+      <div class="traffic-heading"><h2 class="section-label">PROVOZ</h2><span class="mono" id="sharedFl"></span></div>
+      <div class="strips" id="strips"></div>
+    </section>
+    <section class="rules">
+      <h2 class="section-label">PROSTOR</h2>
+      <div class="rule-line"><span class="restricted-mark"></span> RESTRICTED <span class="tag">AKTIVNÍ</span></div>
+      <p class="mono">SFC – FL460</p>
+      <p class="subtle">Obě oblasti MAZE slouží jen k orientaci.</p>
+    </section>
+    <section class="results">
+      <h2 class="section-label">TATO SÉRIE</h2>
+      <dl id="score"></dl>
+      <p class="tiny">Počítá se první pokus v každé situaci.</p>
+    </section>
+  </aside>
+  <section class="radar-panel" id="scopePanel" aria-label="Radar SimCity">
+    <div class="radar-toolbar">
+      <div class="radar-title"><i class="live-dot"></i><span>SIMCITY RADAR</span><span class="frequency mono">125.675</span></div>
+      <div class="radar-tools">
+        <button id="routeBtn" class="tool-button" aria-pressed="false" title="Zobrazit původní tratě až k výstupům"><svg><use href="#routeIcon"/></svg><span>Tratě</span></button>
+        <div class="svControls" id="svControls">
+          <button type="button" id="vectorBtn" class="tool-button" aria-pressed="true" aria-label="Speedvectory obou letadel" title="Zobrazit nebo skrýt oba speedvectory"><span class="vectorLong">Speedvector</span><span class="vectorShort">SV</span><span class="toggle-track"></span></button>
+          <div class="svScale" id="svScale" role="group" aria-label="Délka obou speedvectorů v minutách">
+            <button type="button" data-min="1" aria-label="1 minuta" aria-pressed="false">1</button>
+            <button type="button" data-min="2" aria-label="2 minuty" aria-pressed="false">2</button>
+            <button type="button" data-min="3" aria-label="3 minuty" aria-pressed="false">3</button>
+            <button type="button" data-min="4" aria-label="4 minuty" aria-pressed="false">4</button>
+            <button type="button" data-min="5" aria-label="5 minut" aria-pressed="false">5</button>
+            <button type="button" data-min="6" aria-label="6 minut" aria-pressed="true">6</button>
+          </div>
+          <span class="svUnit" aria-hidden="true">min</span>
+        </div>
+        <button id="wideBtn" class="tool-button" aria-label="Zvětšit radar" title="Zvětšit radar" aria-pressed="false"><svg><use href="#fullIcon"/></svg></button>
+      </div>
+    </div>
+    <div class="radar-screen" id="screen">
+      <canvas id="radar" aria-label="Kruhová FIR SimCity. Oba lety můžeš vybrat i v panelu vektorování."></canvas>
+    </div>
+    <div id="radarFoot">
+      <div class="brief-foot" id="footTask">
+        <div><span class="section-label">CÍLOVÝ ROZSTUP</span><b class="mono">7–10 NM</b></div>
+        <span class="subtle" id="footHint">Kliknutím vybereš letadlo, tažením přesuneš label.</span>
+      </div>
+      <div class="transport" id="transport" hidden>
+        <button class="primary" id="play" aria-label="Přehrát od začátku"><svg><use href="#playIcon"/></svg><span>Přehrát</span></button>
+        <button class="icon-button" id="restart" title="Zpět na začátek" aria-label="Zpět na začátek"><svg><use href="#returnIcon"/></svg></button>
+        <span id="clock" class="mono">00:00</span>
+        <div class="trackbar"><span id="cpaTick"></span><input id="time" type="range" min="0" max="360" step="0.1" value="0" aria-label="Čas rozboru"></div>
+        <select id="speed" aria-label="Rychlost přehrávání"><option value="8">8×</option><option value="16">16×</option><option value="32" selected>32×</option><option value="64">64×</option></select>
+        <button id="jump" class="secondary" title="Nejbližší přiblížení">CPA</button>
+      </div>
+    </div>
+  </section>
+  <aside class="command-panel">
+    <form id="command" novalidate>
+      <div class="panel-title"><h2>Tvoje řešení</h2><span class="tag mono">7–10 NM</span></div>
+      <fieldset><legend><b>1</b>Kdo bude v průsečíku první?</legend><div class="pair" id="first"></div></fieldset>
+      <fieldset><legend><b>2</b>Koho budeš vektorovat?</legend><div class="pair" id="turn"></div></fieldset>
+      <fieldset class="manoeuvre"><legend><b>3</b>Kam a o kolik?</legend>
+        <div class="segmented" id="mode" role="group" aria-label="Způsob zadání">
+          <button type="button" data-mode="rel" aria-pressed="true">Úhel zatáčky</button>
+          <button type="button" data-mode="abs" aria-pressed="false">Nový heading</button>
+        </div>
+        <div class="pair direction" id="direction" role="group" aria-label="Směr zatáčky">
+          <button type="button" data-dir="-1" aria-pressed="false"><svg><use href="#turnL"/></svg>Vlevo</button>
+          <button type="button" data-dir="1" aria-pressed="false">Vpravo<svg><use href="#turnR"/></svg></button>
+        </div>
+        <div class="readout">
+          <button id="less" type="button" aria-label="Ubrat pět stupňů">−5°</button>
+          <label><span class="sr-only" id="inputLabel">Úhel zatáčky ve stupních</span><input id="degrees" type="text" inputmode="numeric" maxlength="3" autocomplete="off" placeholder="15" aria-describedby="instruction"><span aria-hidden="true">°</span></label>
+          <button id="more" type="button" aria-label="Přidat pět stupňů">+5°</button>
+        </div>
+        <div id="instruction" class="mono"></div>
+      </fieldset>
+      <div id="error" role="alert" hidden></div>
+      <button class="primary send" type="submit">Vyhodnotit <kbd>Enter</kbd></button>
+      <button type="button" class="quiet demo" id="show">Ukázat možné řešení</button>
+    </form>
+    <section id="review" hidden>
+      <div class="panel-title"><h2>Rozbor</h2><span id="reviewType" class="section-label"></span></div>
+      <div id="switchView" class="segmented" role="group" aria-label="Porovnat řešení">
+        <button data-view="mine" aria-pressed="true">Můj pokus</button>
+        <button data-view="base" aria-pressed="false">Původní</button>
+        <button data-view="sample" aria-pressed="false">Příklad</button>
+      </div>
+      <div id="assessment" aria-live="polite"></div>
+      <button id="next" class="primary send">Další situace <svg><use href="#nextIcon"/></svg></button>
+      <button id="retry" class="quiet demo"><svg><use href="#returnIcon"/></svg>Zkusit znovu</button>
+    </section>
+  </aside>
+</main>
+<dialog id="manual" aria-labelledby="helpTitle">
+  <div class="panel-title"><h2 id="helpTitle">Jak trénovat na růžici</h2><button class="icon-button" id="close" aria-label="Zavřít nápovědu"><svg><use href="#closeIcon"/></svg></button></div>
+  <div class="helpBody">
+    <h3>1 · Odhadni pořadí</h3>
+    <p>Jedna čárka speedvectoru znamená jednu minutu letu. Krátká příčná ryska na konci každé čárky ukazuje přesnou polohu po celé minutě. Při GS 450 kt (45 v labelu) je to 7,5 NM za minutu.</p>
+    <p>Nad radarem zvol 1–6 minut pro obě letadla. Stejně fungují klávesy 1–6 mimo pole pro zadání úhlu nebo headingu. Klepnutím na Speedvector oba vektory skryješ. Pro odhad pořadí porovnej, kolik čárek potřebuje každý let k průsečíku.</p>
+    <h3>2 · Vyber jedno letadlo</h3>
+    <p>Klikni na jeho značku, label, strip nebo volací znak ve druhém kroku. Label můžeš posunout myší či prstem. Dvojklikem vrátíš jeho původní polohu. Červený prostor u HAM je aktivní v každé situaci. Zelené obrysy MAZE jsou orientační.</p>
+    <h3>3 · Zadej zatáčku</h3>
+    <p>Zvol stranu a počet stupňů, nebo napiš výsledný heading. Pro heading se použije kratší zatáčka. Úhel lze psát přímo nebo měnit po 5°. Klávesou Enter řešení potvrdíš.</p>
+    <h3>Rozbor</h3>
+    <p>CPA je nejmenší vzdálenost mezi letadly, dokud jsou obě ve FIR. V rozboru uvidíš jejich polohy ve stejném okamžiku. Přepínej mezi pokusem, původními tratěmi a příkladem řešení. Přehrávání začíná od nuly, posuvníkem se dá čas měnit.</p>
+    <p>Pořadí se hodnotí na původních tratích. Vektorovat můžeš kterýkoli let. Cíl je 7–10 NM bez kontaktu s RESTRICTED až k hranici FIR. Rozstup pod 5 NM se zobrazí jako ztráta minima.</p>
+    <h3>Model SimCity</h3>
+    <p>Letadla drží stálou GS i hladinu. Povel se projeví za 3 sekundy a zatáčka probíhá rychlostí 1,5°/s. Po ní let pokračuje zadaným kurzem. Návrat na trať už do tohoto cvičení nepatří.</p>
+  </div>
+  <button class="primary send" id="got">Rozumím</button>
+</dialog>
+<noscript>Pro spuštění trenažéru zapni v prohlížeči JavaScript.</noscript>
+<script>
+'use strict';
+(()=>{
+// SimCity ACS Lab 0.3 • coordinates in NM, north is positive Y.
+const norm = h => ((h % 360) + 360) % 360;
+const angle = (from, to) => ((to - from + 540) % 360) - 180;
+const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+const bearing = (a, b) => norm(Math.atan2(b.x - a.x, b.y - a.y) * 180 / Math.PI);
+const headingText = h => String(Math.round(norm(h)) % 360 || 360).padStart(3, '0');
+
+const FIXES = {
+  CAP: { x: 0, y: 0, kind: 'vor' }, ERL: { x: 0, y: 49, kind: 'vor' },
+  VOK: { x: -24.5, y: 42.435, kind: 'fix' }, GPZ: { x: -42.435, y: 24.5, kind: 'fix' },
+  KSC: { x: -49, y: 0, kind: 'vor' }, LDZ: { x: -42.435, y: -24.5, kind: 'vor' },
+  CDA: { x: -24.5, y: -42.435, kind: 'fix' }, WGM: { x: 0, y: -49, kind: 'vor' },
+  NIT: { x: 24.5, y: -42.435, kind: 'fix' }, LEG: { x: 42.435, y: -24.5, kind: 'fix' },
+  BAY: { x: 49, y: 0, kind: 'vor' }, KLF: { x: 42.435, y: 24.5, kind: 'fix' },
+  FWE: { x: 24.5, y: 42.435, kind: 'vor' }, WUR: { x: 0, y: 11, kind: 'ndb' },
+  OKC: { x: 18.5, y: 32.043, kind: 'ndb' }, MDF: { x: 17, y: 0, kind: 'ndb' },
+  HAM: { x: 0, y: -27, kind: 'ndb' }, BKD: { x: -28.579, y: -16.5, kind: 'ndb' }
+};
+// SimCity, 49 NM from CAP to each boundary fix.
+const FIR_FIXES = ['ERL','FWE','KLF','BAY','LEG','NIT','WGM','CDA','LDZ','KSC','GPZ','VOK'];
+const FIR_RADIUS = 49;
+for(const name of FIR_FIXES){const p=FIXES[name],r=Math.hypot(p.x,p.y);p.x*=FIR_RADIUS/r;p.y*=FIR_RADIUS/r;}
+const RESTRICTED = { name: 'RESTRICTED', lower: 0, upper: 46000,
+  polygon: [{ x: -2.904, y: -11.945 }, { x: 5.060, y: -25.395 }, { x: -9.003, y: -30.221 }, { x: -15.103, y: -13.205 }] };
+const MAZES = [
+  { name: 'MAZE NORTH', label: { x: -6, y: 30 }, points: [[-18.917,9.616],[-9.927,16.084],[5.06,12.08],[15.076,18.548],[9.45,27.256],[1.921,22.692],[-13.272,26.54],[-25.102,17.266]] },
+  { name: 'MAZE SOUTH', label: { x: 31, y: -13 }, points: [[21.648,9.427],[29.347,3.147],[22.816,-5.528],[26.516,-20.467],[20.211,-30.939],[11.279,-25.395],[15.809,-17.944],[12.126,-2.825]] }
+];
+
+function insidePolygon(p, poly) {
+  let inside = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const a = poly[i], b = poly[j];
+    // Include the boundary in the restricted area.
+    const cross = (p.x-a.x)*(b.y-a.y)-(p.y-a.y)*(b.x-a.x);
+    if (Math.abs(cross) < 1e-8 && p.x >= Math.min(a.x,b.x)-1e-8 && p.x <= Math.max(a.x,b.x)+1e-8 && p.y >= Math.min(a.y,b.y)-1e-8 && p.y <= Math.max(a.y,b.y)+1e-8) return true;
+    if ((a.y > p.y) !== (b.y > p.y) && p.x < (b.x-a.x)*(p.y-a.y)/(b.y-a.y)+a.x) inside = !inside;
+  }
+  return inside;
+}
+// Seconds, nautical miles and positive clockwise headings from north.
+const RAD = Math.PI / 180, MAX_SV_MIN = 6, MAX_SV_SECONDS = MAX_SV_MIN*60, DELAY = 3, RATE = 1.5, EPS = 1e-8;
+const cap = FIXES.CAP;
+const clip = (x, lo, hi) => Math.min(hi, Math.max(lo, x));
+const pick = arr => arr[Math.floor(Math.random()*arr.length)];
+const integer = (a,b) => a + Math.floor(Math.random()*(b-a+1));
+const signCross = (a,b,c) => (b.x-a.x)*(c.y-a.y)-(b.y-a.y)*(c.x-a.x);
+const advance = (p,h,d) => ({x:p.x+d*Math.sin(h*RAD),y:p.y+d*Math.cos(h*RAD)});
+const interpolate = (p,q,t) => ({x:p.x+(q.x-p.x)*t,y:p.y+(q.y-p.y)*t});
+const linear = (f,t) => advance(f,f.h,f.gs*t/3600);
+const asTime = t => String(Math.floor(Math.round(t)/60)).padStart(2,'0')+':'+String(Math.round(t)%60).padStart(2,'0');
+const nm = d => {
+  // Avoid printing an apparent hit on the edge of the target band.
+  if((d<7&&d>=6.95)||(d<5&&d>=4.95)) return '< '+(d<5?'5':'7')+' NM';
+  if(d>10&&d<10.05) return '> 10 NM';
+  return d.toFixed(1).replace('.',',')+' NM';
+};
+const inBand = d => d>=7 && d<=10;
+const poly = RESTRICTED.polygon;
+const winding = Math.sign(signCross(poly[0],poly[1],poly[2]));
+// Clip a complete leg against every half-plane of the convex southern area.
+// A contact with the perimeter counts, even when both leg endpoints are outside.
+function entryFraction(p,q){
+  let low=0, high=1;
+  for(let i=0;i<poly.length;i++){
+    const a=poly[i], b=poly[(i+1)%poly.length];
+    const v=winding*signCross(a,b,p), w=winding*signCross(a,b,q);
+    if(v < -EPS && w < -EPS) return null;
+    if(v < -EPS) low=Math.max(low,v/(v-w));
+    else if(w < -EPS) high=Math.min(high,v/(v-w));
+    if(low > high+EPS) return null;
+  }
+  return clip(low,0,1);
+}
+// First positive intersection with the circular FIR measured along the segment.
+function exitFraction(p,q){
+  const u=q.x-p.x, v=q.y-p.y, b=p.x*u+p.y*v, a=u*u+v*v;
+  const c=p.x*p.x+p.y*p.y-FIR_RADIUS*FIR_RADIUS;
+  return clip((-b+Math.sqrt(Math.max(0,b*b-a*c)))/a,0,1);
+}
+function makePath(f,turn=0){
+  const speed=f.gs/3600;
+  let p={x:f.x,y:f.y,t:0,h:f.h}, hit=null;
+  const points=[p];
+  function extend(q){
+    const outside=distance(q,cap)>=FIR_RADIUS;
+    if(outside){
+      const frac=exitFraction(p,q);
+      q={...interpolate(p,q,frac), t:p.t+(q.t-p.t)*frac, h:norm(p.h+angle(p.h,q.h)*frac)};
+    }
+    if(!hit && f.fl*100<=RESTRICTED.upper && f.fl*100>=RESTRICTED.lower){
+      const u=entryFraction(p,q);
+      if(u!==null) hit={...interpolate(p,q,u),t:p.t+(q.t-p.t)*u};
+    }
+    points.push(q); p=q;
+    return outside;
+  }
+  if(turn){
+    const start={...linear(f,DELAY), h:f.h, t:DELAY};
+    if(extend(start)) return {points, hit, end:p.t};
+    const duration=Math.abs(turn)/RATE, w=Math.sign(turn)*RATE*RAD, a=f.h*RAD;
+    // Exact constant-rate arc positions. Only the curved part uses short chords.
+    const count=Math.ceil(duration*2);
+    for(let i=1;i<=count;i++){
+      const dt=duration*i/count, theta=a+w*dt;
+      if(extend({x:start.x+speed/w*(Math.cos(a)-Math.cos(theta)),
+                 y:start.y+speed/w*(Math.sin(theta)-Math.sin(a)),
+                 t:DELAY+dt,h:norm(f.h+turn*i/count)})) return {points,hit,end:p.t};
+    }
+  }
+  const span=2*FIR_RADIUS+1;
+  extend({...advance(p,p.h,span),t:p.t+span/speed,h:p.h});
+  return {points,hit,end:p.t};
+}
+function at(path,t){
+  const pts=path.points;
+  if(t<=0) return pts[0];
+  if(t>=path.end) return pts[pts.length-1];
+  let i=1,j=pts.length-1;
+  while(i<j){const m=(i+j)>>1;if(pts[m].t<t)i=m+1;else j=m;}
+  const a=pts[i-1],b=pts[i],f=(t-a.t)/(b.t-a.t);
+  return {...interpolate(a,b,f),t,h:norm(a.h+angle(a.h,b.h)*f)};
+}
+// Relative-motion minimum on every common time interval, including turn and rollout.
+// The display setting does not set the horizon for the separation calculation.
+function closest(paths){
+  const end=Math.min(paths[0].end,paths[1].end);
+  const pts=paths[0].points.length>2?paths[0].points:paths[1].points;
+  let p=paths[0].points[0], q=paths[1].points[0], d=distance(p,q), time=0;
+  for(let i=1;i<pts.length;i++){
+    const t=Math.min(pts[i].t,end), a=at(paths[0],t), b=at(paths[1],t);
+    const x=p.x-q.x, y=p.y-q.y, u=a.x-b.x-x, v=a.y-b.y-y;
+    const denom=u*u+v*v, f=denom<EPS*EPS ? 0 : clip(-(x*u+y*v)/denom,0,1);
+    const value=Math.hypot(x+u*f,y+v*f);
+    if(value<d){d=value;time=p.t+(t-p.t)*f;}
+    if(t>=end)break;
+    p=a;q=b;
+  }
+  return {d,t:time,end};
+}
+function evaluate(s,idx,turn){
+  const paths=s.original.slice();
+  if(turn)paths[idx]=makePath(s.flights[idx],turn);
+  const cpa=closest(paths),hit=paths.find(p=>p.hit)?.hit??null;
+  return {idx,turn,hdg:norm(s.flights[idx].h+turn),paths,cpa,hit,success:!hit&&inBand(cpa.d)};
+}
+
+
+// Tracks connect two named fixes. Keep only crossings ahead of both aircraft.
+// The unaltered tracks are clear of RESTRICTED all the way to their exits.
+function routeBetween(entry,exit){
+  const a=FIXES[entry],b=FIXES[exit];
+  return {entry,exit,a,b,h:norm(Math.round(bearing(a,b)/5)*5),
+    through:Math.abs(FIR_FIXES.indexOf(entry)-FIR_FIXES.indexOf(exit))===6};
+}
+function pairCatalogue(){
+  const routes=[];
+  FIR_FIXES.forEach((f,i)=>{
+    for(let n=4;n<=8;n++){
+      const route=routeBetween(f,FIR_FIXES[(i+n)%12]);
+      if(entryFraction(route.a,route.b)===null)routes.push(route);
+    }
+  });
+  const result={cap:[],other:[]};
+  for(let i=0;i<routes.length;i++)for(let j=i+1;j<routes.length;j++){
+    const a=routes[i], b=routes[j], cross=Math.abs(angle(a.h,b.h));
+    if(cross<45||cross>150)continue;
+    const u=signCross(a.a,a.b,b.a),v=signCross(a.a,a.b,b.b);
+    if(u*v>=0)continue;
+    const cp=a.through&&b.through?{x:0,y:0}:interpolate(b.a,b.b,u/(u-v));
+    if(distance(cp,cap)>30 || Math.min(distance(cp,a.a),distance(cp,b.a))<27 ||
+      Math.min(distance(cp,a.b),distance(cp,b.b))<17)continue;
+    const kind=a.through&&b.through?'cap':'other';
+    result[kind].push({routes:[a,b],cp,kind});
+  }
+  return result;
+}
+const PAIRS=pairCatalogue();
+const FLEET=[['BTI1122','A320'],['BAW055','B738'],['SIA321','A359'],['DLH5TA','A20N'],
+  ['LOT55T','E195'],['AUA344','A320'],['TVS642','B738'],['TAP6694','A21N'],
+  ['EZY82K','A320'],['KLM24P','B738'],['RYR34N','B38M'],['AFR61C','A319']];
+function compose(pair,gs,etas,level){
+  const choices=FLEET.slice();
+  const flights=pair.routes.map((route,i)=>{
+    const [id,type]=choices.splice(integer(0,choices.length-1),1)[0];
+    const start=advance(pair.cp,route.h+180,gs[i]*etas[i]/3600);
+    return {...start,id,type,h:route.h,gs:gs[i],eta:etas[i],fl:level,
+      entry:route.entry,exit:route.exit,through:route.through};
+  });
+  if(flights.some(f=>distance(f,cap)>45.5||insidePolygon(f,poly)))return null;
+  const s={flights,cp:pair.cp,kind:pair.kind,first:etas[0]<etas[1]?0:1};
+  s.original=flights.map(f=>makePath(f));
+  s.baseline=evaluate(s,0,0);
+  if(s.baseline.cpa.d>=4.96 || s.baseline.hit || s.baseline.cpa.end<MAX_SV_SECONDS || distance(...flights)<15)return null;
+  return s;
+}
+function findExamples(s){
+  const valid=[];let blocked=false;
+  for(let delta=5;delta<=45;delta+=5)for(const idx of [0,1])for(const direction of [-1,1]){
+    const v=evaluate(s,idx,delta*direction);
+    if(!inBand(v.cpa.d))continue;
+    if(v.hit){blocked=true;continue;}
+    if(v.cpa.t>=v.cpa.end-1 || v.paths[idx].end<MAX_SV_SECONDS)continue;
+    const score=Math.abs(v.cpa.d-8.5)*.8+delta*.075+(idx===s.first ? .35 : 0);
+    valid.push({v,score});
+  }
+  if(!valid.length)return null;
+  valid.sort((a,b)=>a.score-b.score);
+  s.sample=valid[0].v;
+  s.blocked=blocked;
+  return s;
+}
+function makeScenario(mode,lastPair){
+  for(let trial=0;trial<160;trial++){
+    const kind=mode==='cap'||mode==='other' ? mode : Math.random()<(mode==='zone' ? .55 : .4) ? 'cap' : 'other';
+    const candidate=pick(PAIRS[kind]);
+    if(!candidate)continue;
+    const pair={...candidate,routes:Math.random()<.5?candidate.routes.slice().reverse():candidate.routes};
+    const key=pair.routes.map(r=>r.entry+r.exit).sort().join('/');
+    if(key===lastPair && trial<50)continue;
+    const gs=[integer(43,47)*10,integer(43,47)*10];
+    const inbound=pair.routes.map((r,i)=>Math.floor((distance(pair.cp,r.a)-4)*3600/gs[i]));
+    const gap=integer(12,56), late=integer(0,1);
+    const latest=Math.min(346-gap,inbound[late]-gap,inbound[1-late]);
+    if(latest<172)continue;
+    const early=integer(Math.min(218,latest-8),latest);
+    const eta=[early,early];eta[late]+=gap;
+    const s=compose(pair,gs,eta,integer(28,39)*10);
+    if(!s||!findExamples(s)||mode==='zone'&&!s.blocked)continue;
+    s.key=key;
+    return s;
+  }
+  // Deterministic reserve using the crossing in the original ACS exercise.
+  const reserve={routes:[routeBetween('KLF','LDZ'),routeBetween('NIT','VOK')],cp:cap,kind:'cap'};
+  for(let gap=15;gap<=45;gap+=5){
+    const s=compose(reserve,[450,460],[273,273+gap],360);
+    if(s&&findExamples(s)&&(mode!=='zone'||s.blocked)&&mode!=='other')return s;
+  }
+  // Continue with the specified exercise even if random draws repeatedly missed it.
+  for(const candidate of PAIRS[mode==='cap'?'cap':'other']){
+    for(const seconds of [205,230,260]){
+      if(candidate.routes.some(r=>distance(r.a,candidate.cp)<(seconds+25)/8+2))continue;
+      const s=compose(candidate,[450,450],[seconds,seconds+25],340);
+      if(s&&findExamples(s)&&(mode!=='zone'||s.blocked))return s;
+    }
+  }
+  throw Error('Tuto sadu se nepodařilo sestavit. Zvol jiný typ křížení.');
+}
+const $=id=>document.getElementById(id);
+const colors=['#8ebdff','#f3be84'];
+const summary={played:0,order:0,band:0,clear:0};
+const mono='"SFMono-Regular",Consolas,"Liberation Mono",monospace';
+let round, guess, viewMode, submitted, attempt, counted, sequence=0;
+let savedMode='rel', routesOn=false, vectorsOn=true;
+const vectorPref='simcity-conflict-lab.sv-minutes';
+let vectorMinutes=MAX_SV_MIN;
+try {
+  const saved=Number(localStorage.getItem(vectorPref));
+  if(Number.isInteger(saved)&&saved>=1&&saved<=MAX_SV_MIN)vectorMinutes=saved;
+} catch { /* Local files may lack persistent storage. */ }
+let scenarioTime=0, playbackEnd=0, playing=false, frameId=0, tickAt=0, fromStart=true;
+const modeText={
+  all:'Střídají se průsečíky nad CAP i v jiných částech FIR.',
+  cap:'Obě původní tratě vedou přes CAP.',
+  other:'Průsečík najdi na spojnicích obvodových bodů.',
+  zone:'Alespoň jedna zatáčka s CPA v cíli vede do červeného prostoru.'
+};
+const current = ()=>viewMode==='mine'?submitted:viewMode==='sample'?round.sample:viewMode==='base'?round.baseline:null;
+const pilot = i=>round.flights[i];
+const colour = i=>`--flight-color:${colors[i]};--sel:${colors[i]}18`;
+const dirWord = n=>n<0?'vlevo':'vpravo';
+const labelFlight = i=>`<span style="color:${colors[i]}">${pilot(i).id}</span>`;
+const shortHeading = n=>headingText(n)+'°';
+const setPressed = (e,v)=>e.setAttribute('aria-pressed',String(Boolean(v)));
+function updateScore(){
+  $('score').innerHTML=[['Správné pořadí',summary.order],['CPA 7–10 NM',summary.band],['Mimo RESTRICTED',summary.clear]]
+    .map(([text,num])=>`<div><dt>${text}</dt><dd>${num} / ${summary.played}</dd></div>`).join('');
+}
+function setupTraffic(){
+  $('sharedFl').textContent='FL'+pilot(0).fl;
+  $('strips').innerHTML=round.flights.map((f,i)=>{
+    const stops=f.through?[f.entry,'CAP',f.exit]:[f.entry,f.exit];
+    const route=stops.join('<svg aria-hidden="true"><use href="#nextIcon"/></svg>');
+    return `<button type="button" class="strip" data-plane="${i}" style="${colour(i)}" aria-pressed="false" aria-label="Vektorovat ${f.id}, FL${f.fl}, heading ${headingText(f.h)}, GS ${f.gs} kt, ${stops.join(' přes ')}">
+      <span class="strip-top"><strong>${f.id}</strong><span>${f.type}</span></span>
+      <span class="strip-data"><b class="flevel">FL${f.fl}</b><b>HDG ${headingText(f.h)}</b><span class="strip-speed">${f.gs} kt</span></span>
+      <span class="strip-route"><span class="route-label">${route}</span><span class="strip-mode">FPL</span></span>
+    </button>`;
+  }).join('');
+  for(const name of ['first','turn']){
+    $(name).innerHTML=round.flights.map((f,i)=>`<button type="button" data-plane="${i}" style="${colour(i)}" aria-pressed="false">${f.id}</button>`).join('');
+  }
+  $('radar').setAttribute('aria-label',`SimCity, FIR 49 NM kolem CAP. ${round.flights.map(f=>f.id+' z '+f.entry+' na '+f.exit+', HDG '+headingText(f.h)+', GS '+f.gs+' kt').join('. ')}. RESTRICTED jižně od CAP je aktivní.`);
+}
+function inputNumber(){
+  const raw=$('degrees').value.trim();
+  if(!/^\d{1,3}$/.test(raw))return null;
+  const n=Number(raw);
+  if(guess.mode==='abs')return n<=360?n:null;
+  return n>=1&&n<=180?n:null;
+}
+function turnValue(){
+  const value=inputNumber();
+  if(guess.idx===null||value===null)return null;
+  if(guess.mode==='rel')return guess.dir===null?null:guess.dir*value;
+  const diff=angle(pilot(guess.idx).h,value);
+  if(diff===-180&&guess.dir===1)return 180;
+  return diff;
+}
+function updateButtons(){
+  for(const part of ['first','turn','strips']){
+    const who=part==='first'?guess.first:guess.idx;
+    for(const button of $(part).children){
+      const on=Number(button.dataset.plane)===who;
+      setPressed(button,on);
+      if(part==='strips'){
+        button.classList.toggle('active',on);
+        button.disabled=Boolean(viewMode);
+      }
+    }
+  }
+  for(const el of $('mode').children)setPressed(el,el.dataset.mode===guess.mode);
+  for(const el of $('direction').children)setPressed(el,Number(el.dataset.dir)===guess.dir);
+  const rel=guess.mode==='rel';
+  $('direction').hidden=!rel;
+  $('degrees').placeholder=rel?'15':'000';
+  $('inputLabel').textContent=rel?'Úhel zatáčky ve stupních':'Výsledný heading ve stupních';
+  let message=rel?'Úhel zatáčky · 1–180°':'Výsledný HDG · 001–360°';
+  if(guess.idx!==null){
+    const f=pilot(guess.idx),delta=turnValue();
+    if(delta===0)message='Zadej jiný kurz než původní.';
+    else if(delta!==null)message=`${shortHeading(f.h)} → ${shortHeading(f.h+delta)} · ${Math.abs(delta)}° ${dirWord(delta)}`;
+    else if(rel)message=`HDG ${shortHeading(f.h)} · ${guess.dir===null?'Vyber stranu':'Zadej úhel'}`;
+    else message=`HDG ${shortHeading(f.h)} · Zadej nový kurz`;
+  }
+  $('instruction').textContent=message;
+  $('error').hidden=true;
+}
+function selectPlane(idx){
+  if(viewMode)return;
+  guess.idx=idx;
+  updateButtons();draw();
+}
+function changeMode(mode){
+  if(mode===guess.mode)return;
+  const delta=turnValue();
+  const field=$('degrees');
+  if(mode==='abs'){
+    field.value=guess.idx===null?'':headingText(pilot(guess.idx).h+(delta??0));
+  }else{
+    if(delta)guess.dir=Math.sign(delta);
+    field.value=String(Math.abs(delta||15));
+  }
+  guess.mode=mode;savedMode=mode;updateButtons();
+  field.focus({preventScroll:true});field.select();
+}
+function bump(delta){
+  const n=inputNumber(),rel=guess.mode==='rel';
+  const base=n??(rel?0:guess.idx===null?0:pilot(guess.idx).h);
+  const next=delta>0?(Math.floor(base/5)+1)*5:(Math.ceil(base/5)-1)*5;
+  $('degrees').value=rel?String(clip(next,1,180)):headingText(next);
+  updateButtons();
+}
+function fail(text,element){
+  $('error').textContent=text;$('error').hidden=false;
+  element.focus({preventScroll:true});
+}
+function grade(){
+  if(viewMode)return;
+  if(guess.first===null)return fail('Vyber, který let dorazí do průsečíku první.',$('first').firstElementChild);
+  if(guess.idx===null)return fail('Vyber letadlo, kterému změníš kurz.',$('turn').firstElementChild);
+  if(guess.mode==='rel'&&guess.dir===null)return fail('Zvol zatáčku vlevo nebo vpravo.',$('direction').firstElementChild);
+  const delta=turnValue();
+  if(delta===null)return fail(guess.mode==='rel'?'Zadej úhel od 1° do 180°.':'Zadej heading od 000° do 360°.',$('degrees'));
+  if(!delta)return fail('Tento heading by kurz nezměnil.',$('degrees'));
+  attempt={...guess};submitted=evaluate(round,guess.idx,delta);
+  if(!counted){
+    summary.played++;
+    summary.order+=Number(guess.first===round.first);
+    summary.band+=Number(inBand(submitted.cpa.d));
+    summary.clear+=Number(!submitted.hit);
+    updateScore();counted=true;
+  }
+  showResult('mine');
+}
+function newRound(){
+  stopPlayback();
+  const next=makeScenario($('exercise').value,round?.key);
+  round=next;sequence++;counted=false;
+  $('counter').textContent='SITUACE '+String(sequence).padStart(3,'0');
+  $('scope').textContent=modeText[$('exercise').value];
+  setupTraffic();resetTask(false);
+}
+function resetTask(retry){
+  stopPlayback();
+  viewMode=null;scenarioTime=0;
+  guess=retry&&attempt?{...attempt}:{first:null,idx:null,dir:null,mode:savedMode};
+  if(!retry||!attempt)$('degrees').value=guess.mode==='rel'?'15':'';
+  if(!retry){offsets.clear();drag=null;}
+  attempt=null;submitted=null;
+  $('review').hidden=true;$('command').hidden=false;
+  $('transport').hidden=true;$('footTask').hidden=false;
+  $('footHint').textContent=retry?'Stejná situace · další pokus se do série nepočítá.':'Kliknutím vybereš letadlo, tažením přesuneš label.';
+  updateButtons();updateControls();resize();
+  if(retry&&window.matchMedia('(max-width:780px)').matches)$('scopePanel').scrollIntoView({block:'start'});
+}
+
+function showResult(which){
+  stopPlayback();
+  if(which==='mine'&&!submitted)return;
+  const isNew=viewMode===null;
+  viewMode=which;
+  const v=current(), o=round.first, firstRight=attempt&&attempt.first===o;
+  const base=which==='base', mine=which==='mine';
+  const d=v.cpa.d,band=inBand(d);
+  $('reviewType').textContent=base?'BEZ ZÁSAHU':mine?'TVŮJ POKUS':'JEDNA MOŽNOST';
+  $('command').hidden=true;$('review').hidden=false;
+  $('footTask').hidden=true;$('transport').hidden=false;
+  for(const el of $('switchView').children){
+    el.hidden=el.dataset.view==='mine'&&!submitted;
+    setPressed(el,el.dataset.view===which);
+  }
+  guess.idx=base?null:v.idx;
+  updateButtons();updateControls();
+  const firstText=mine?(firstRight?'Pořadí správně':'Odhad pořadí nevyšel'):'Původní pořadí';
+  const orderColor=mine?(firstRight?'good':'warn'):'';
+  const diff=Math.abs(pilot(0).eta-pilot(1).eta);
+  const cpaText=d<5?'Ztráta minima 5 NM':d<7?'Pod cílem 7 NM':d>10?'Nad cílem 10 NM':'V cíli 7–10 NM';
+  const cpaColor=d<5?'bad':band?'good':'warn';
+  const comment=base?'Oba lety pokračují původním kurzem.':`${Math.abs(v.turn)}° ${dirWord(v.turn)} z HDG ${headingText(pilot(v.idx).h)}`;
+  const conclusion=base?'Původní tratě':v.hit?'Zásah do RESTRICTED':!band?cpaText:mine&&!firstRight?'Manévr vyšel, pořadí ne':'Manévr vyšel';
+  const tone=base?'':v.hit?'bad':!band?cpaColor:mine&&!firstRight?'warn':'good';
+  $('assessment').innerHTML=`
+    <section>
+      <h3 class="section-label ${orderColor}">${firstText}</h3>
+      <p class="subtle">${labelFlight(o)} je v průsečíku o <strong>${diff} s</strong> dřív.${mine&&!firstRight?' Tip byl '+pilot(attempt.first).id+'.':''}</p>
+      <dl class="timing">${[o,1-o].map(i=>`<div><dt>${pilot(i).id}</dt><dd>${asTime(pilot(i).eta)}</dd></div>`).join('')}</dl>
+    </section>
+    <section>
+      <h3 class="section-label ${tone}">${conclusion}</h3>
+      ${!base?`<p class="call">${labelFlight(v.idx)} · HDG ${shortHeading(v.hdg)}</p>`:''}
+      <p class="subtle">${comment}</p>
+    </section>
+    <section>
+      <h3 class="section-label">NEJMENŠÍ ROZSTUP</h3>
+      <div class="big ${cpaColor}">${nm(d)}</div>
+      <div class="subtle">CPA v <span class="mono">${asTime(v.cpa.t)}</span> · ${cpaText}</div>
+      ${base?'':`<div class="subtle">Bez zásahu ${nm(round.baseline.cpa.d)}</div>`}
+      <div class="zone-report ${v.hit?'bad':'good'}">${v.hit?`RESTRICTED · vstup <button class="textLink" id="toHit">${asTime(v.hit.t)}</button>`:'Mimo RESTRICTED až k hranici FIR'}</div>
+    </section>`;
+  if(v.hit)$('toHit').onclick=()=>seek(v.hit.t);
+  playbackEnd=Math.max(v.cpa.end,v.hit?.t??0);
+  $('time').max=playbackEnd.toFixed(3);
+  $('cpaTick').style.left=(100*v.cpa.t/playbackEnd)+'%';
+  scenarioTime=v.cpa.t;fromStart=true;updatePlayIcon();
+  resize();renderTime();
+  if(isNew&&window.matchMedia('(max-width:780px)').matches)$('scopePanel').scrollIntoView({block:'start'});
+}
+function selectVectorMinutes(n){
+  if(viewMode||!Number.isInteger(n)||n<1||n>MAX_SV_MIN)return;
+  vectorMinutes=n;
+  vectorsOn=true;
+  try { localStorage.setItem(vectorPref,String(n)); } catch {}
+  updateControls();draw();
+}
+function updateControls(){
+  setPressed($('routeBtn'),routesOn);
+  setPressed($('vectorBtn'),vectorsOn&&!viewMode);
+  $('svControls').hidden=Boolean(viewMode);
+  for(const el of $('svScale').children)setPressed(el,vectorsOn&&Number(el.dataset.min)===vectorMinutes);
+  $('routeBtn').hidden=viewMode==='base';
+  $('jump').textContent='CPA';
+}
+function renderTime(){
+  if(!viewMode)return;
+  $('time').value=scenarioTime;$('clock').textContent=asTime(scenarioTime);
+  $('time').setAttribute('aria-valuetext',asTime(scenarioTime));
+  draw();
+}
+function updatePlayIcon(){
+  $('play').querySelector('use').setAttribute('href',playing?'#pauseIcon':'#playIcon');
+  const label=playing?'Pauza':fromStart?'Přehrát':'Spustit';
+  $('play').querySelector('span').textContent=label;
+  $('play').setAttribute('aria-label',fromStart&&!playing?'Přehrát od začátku':label);
+}
+function stopPlayback(){
+  if(frameId)cancelAnimationFrame(frameId);
+  frameId=0;playing=false;updatePlayIcon();
+}
+function seek(t,playFromStart=false){
+  stopPlayback();fromStart=playFromStart;
+  scenarioTime=clip(t,0,playbackEnd);updatePlayIcon();renderTime();
+}
+function tick(now){
+  if(!playing||!viewMode)return;
+  scenarioTime=Math.min(playbackEnd,scenarioTime+Math.min(.2,(now-tickAt)/1000)*Number($('speed').value));
+  tickAt=now;renderTime();
+  if(scenarioTime>=playbackEnd){fromStart=true;stopPlayback();}
+  else frameId=requestAnimationFrame(tick);
+}
+function togglePlay(){
+  if(!viewMode)return;
+  if(playing){stopPlayback();return;}
+  if(fromStart||scenarioTime>=playbackEnd-.05)scenarioTime=0;
+  fromStart=false;playing=true;tickAt=performance.now();
+  updatePlayIcon();renderTime();frameId=requestAnimationFrame(tick);
+}
+// SimCity radar. All geographic layers use a single north-up transform.
+const cvs=$('radar'),ctx=cvs.getContext('2d');
+const offsets=new Map();
+let width=0,height=0,small=false,scale=1,cx=0,cy=0,drag=null,hitBoxes=[];
+const screen=p=>({x:cx+scale*p.x,y:cy-scale*p.y});
+const mapText=(text,p,color,size,align='left')=>writeText(text,screen(p),color,size,align);
+function writeText(text,pos,color,size=11,align='left',bold=false){
+  ctx.fillStyle=color;ctx.font=`${bold?'600 ':''}${size}px ${mono}`;
+  ctx.textAlign=align;ctx.textBaseline='middle';ctx.fillText(text,pos.x,pos.y);
+}
+function segment(p,q,color,w=1,dash=[]){
+  ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);
+  ctx.strokeStyle=color;ctx.lineWidth=w;ctx.setLineDash(dash);ctx.stroke();ctx.setLineDash([]);
+}
+function plot(points,color,w=1,dash=[],fill=''){
+  ctx.beginPath();
+  points.forEach((v,i)=>{const p=screen(v);if(i===0)ctx.moveTo(p.x,p.y);else ctx.lineTo(p.x,p.y);});
+  if(fill){ctx.closePath();ctx.fillStyle=fill;ctx.fill();}
+  ctx.strokeStyle=color;ctx.lineWidth=w;ctx.setLineDash(dash);ctx.stroke();ctx.setLineDash([]);
+}
+function circle(p,r,color,fill=false,line=1,dash=[]){
+  ctx.beginPath();ctx.arc(p.x,p.y,r,0,Math.PI*2);
+  if(fill){ctx.fillStyle=color;ctx.fill();}
+  else{ctx.strokeStyle=color;ctx.lineWidth=line;ctx.setLineDash(dash);ctx.stroke();ctx.setLineDash([]);}
+}
+function resize(){
+  const rect=$('screen').getBoundingClientRect();
+  if(rect.width<=0||rect.height<=0)return;
+  width=rect.width;height=rect.height;small=width<515||height<442;
+  const density=Math.min(3,window.devicePixelRatio||1);
+  cvs.width=Math.round(width*density);cvs.height=Math.round(height*density);
+  ctx.setTransform(cvs.width/width,0,0,cvs.height/height,0,0);
+  cx=width/2;cy=height/2+(small?1:3);
+  scale=Math.max(.4,Math.min((width-(small?72:94))/98,(height-(small?64:88))/98));
+  draw();
+}
+function drawMap(){
+  ctx.fillStyle='#101c23';ctx.fillRect(0,0,width,height);
+  const grid=small?30:40;
+  ctx.save();
+  ctx.strokeStyle='#1b2c35';ctx.lineWidth=1;ctx.beginPath();
+  for(let x=Math.round(cx%grid)+.5;x<width;x+=grid){ctx.moveTo(x,0);ctx.lineTo(x,height);}
+  for(let y=Math.round(cy%grid)+.5;y<height;y+=grid){ctx.moveTo(0,y);ctx.lineTo(width,y);}
+  ctx.stroke();ctx.restore();
+  circle({x:cx,y:cy},FIR_RADIUS*scale,'#71909f',false,1,[5,6]);
+  for(const name of FIR_FIXES)plot([cap,FIXES[name]],'#405865',1,small?[7,10]:[12,17]);
+  for(const maze of MAZES){
+    const ps=maze.points.map(([x,y])=>({x,y}));
+    plot([...ps,ps[0]],'#426450b0',1);
+    mapText(maze.name,maze.label,'#769881',small?7.5:9,'center');
+  }
+  for(const [label,x,y]of[['38',1.2,29],['11',1.2,6],['37',12,24],['12',22,37],['49',-26,15],['33',-17,-10],['16',-35,-22],['17',10,-2.5],['32',32,-2.5],['27',1.2,-16],['22',1.2,-39],['26',-13,-48]])mapText(label,{x,y},'#6b8591',small?8:10);
+  plot(poly,'#dc8187',1.45,[],'#6b2b3240');
+  const ry=screen({x:-5.5,y:-19.7});
+  const labelSize=clip(scale*2.35,7,10);
+  writeText('RESTRICTED',{x:ry.x,y:ry.y-labelSize*.55},'#f0a2a7',labelSize,'center',true);
+  writeText('SFC–FL460',{x:ry.x,y:ry.y+labelSize*.76},'#d28f97',labelSize-.45,'center');
+  for(const [name,p] of Object.entries(FIXES)){
+    const q=screen(p),left=['KSC','GPZ','LDZ','VOK','CDA'].includes(name);
+    const color=p===cap?'#c3d6df':'#8fa8b4';
+    if(p.kind==='fix'){
+      ctx.beginPath();ctx.moveTo(q.x,q.y-3.4);ctx.lineTo(q.x-3,q.y+2.6);
+      ctx.lineTo(q.x+3,q.y+2.6);ctx.closePath();ctx.fillStyle=color;ctx.fill();
+    }else if(p.kind==='vor'){
+      ctx.fillStyle='#101c23';ctx.fillRect(q.x-3.3,q.y-3.3,6.6,6.6);
+      ctx.lineWidth=1;ctx.strokeStyle=color;ctx.strokeRect(q.x-3.3,q.y-3.3,6.6,6.6);
+      circle(q,1.3,color,true);
+    }else circle(q,3.3,color,false,1,[1.3,1.8]);
+    const dy=name==='ERL'?-10:name==='WGM'?10:name==='CAP'?9:name==='HAM'?5:0;
+    writeText(name,{x:q.x+(left?-7:7),y:q.y+dy},color,(small?9:11)+(p===cap?1:0),left?'right':'left',p===cap);
+  }
+  const pad=small?11:18;
+  writeText('FIR  49 NM',{x:pad,y:pad+3},'#8da5b1',small?9:11);
+  if(!small)writeText('CLASS C   FL125–660',{x:pad,y:pad+20},'#78939f',10);
+  const reviewMode=viewMode==='base'?'BEZ ZÁSAHU':viewMode==='mine'?'TVŮJ POKUS':'PŘÍKLAD';
+  writeText(viewMode?reviewMode:'FL'+pilot(0).fl+'   ·   2 ACFT',{x:width-pad,y:pad+3},viewMode?'#83e5ca':'#9db3bd',small?9:11,'right');
+  if(!small)writeText(viewMode?'ROZBOR':'ZADÁNÍ',{x:width-pad,y:pad+20},'#7994a0',10,'right');
+  const y=height-pad-4;
+  segment({x:pad,y},{x:pad+scale*10,y},'#8ba5b2');
+  for(const x of [pad,pad+scale*10])segment({x,y:y-3},{x,y:y+3},'#8ba5b2');
+  writeText('10 NM',{x:pad,y:y-12},'#98b2bd',small?9:10);
+  const nx=width-pad-8;
+  segment({x:nx,y},{x:nx,y:y-21},'#8ba5b2');
+  segment({x:nx,y:y-21},{x:nx-3,y:y-14},'#8ba5b2');
+  segment({x:nx,y:y-21},{x:nx+3,y:y-14},'#8ba5b2');
+  writeText('N',{x:nx,y:y-30},'#a0b7c1',10,'center',true);
+}
+function drawVector(f,i){
+  const ux=Math.sin(f.h*RAD),uy=-Math.cos(f.h*RAD);
+  const gap=clip(scale*f.gs/60*.15,2.5,6.5);
+  let prev=screen(f);
+  for(let m=1;m<=vectorMinutes;m++){
+    // Each endpoint is projected from the aircraft itself. The small visual gap
+    // after each minute must never add distance to the next minute's position.
+    const tip=screen(linear(f,m*60));
+    const start=m===1?prev:{x:prev.x+ux*gap,y:prev.y+uy*gap};
+    const halfTick=(m===vectorMinutes ? 4.1 : 2.65)*(small ? .82 : 1);
+    segment(start,tip,colors[i],small?1.45:1.65);
+    segment({x:tip.x-uy*halfTick,y:tip.y+ux*halfTick},
+            {x:tip.x+uy*halfTick,y:tip.y-ux*halfTick},colors[i],1.55);
+    prev=tip;
+  }
+}
+function drawTrajectories(v){
+  for(const [i,path] of round.original.entries()){
+    if(routesOn&&(!v||v.turn&&v.idx===i)){
+      const route=!v&&vectorsOn?[linear(pilot(i),vectorMinutes*60),path.points.at(-1)]:path.points;
+      plot(route,colors[i]+'77',1.1,[2,4]);
+    }
+    if(!v&&vectorsOn) drawVector(pilot(i),i);
+  }
+  if(!v)return;
+  for(const [i,path] of v.paths.entries()){
+    plot(path.points,colors[i]+'a8',1.35,[5,4]);
+    const travelled=path.points.filter(p=>p.t<scenarioTime);
+    if(travelled.length) plot([...travelled,at(path,scenarioTime)],colors[i],1.7);
+    circle(screen(pilot(i)),3,colors[i],false,1);
+    if(path.hit){
+      const p=screen(path.hit);
+      circle(p,8,'#2e2028',true);
+      for(const sign of [-1,1])segment({x:p.x-5,y:p.y-5*sign},{x:p.x+5,y:p.y+5*sign},'#ff898f',2);
+    }
+  }
+}
+
+function separationOverlay(v,targets){
+  if(!v||scenarioTime>v.cpa.end+.001)return null;
+  const [a,b]=targets.map(t=>t.point);
+  const moment=Math.abs(v.cpa.t-scenarioTime)<.09;
+  const d=moment?v.cpa.d:distance(a,b)/scale;
+  const color=d<5?'#ff8c90':inBand(d)?'#83e5ca':moment?'#f3be84':'#cadbe3';
+  const mid=interpolate(a,b,.5),dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy)||1;
+  segment(a,b,color,1.5,[3,3]);
+  const px=(dy/len)*(dx<0?-1:1), py=-(dx/len)*(dx<0?-1:1);
+  const x=clip(mid.x+px*21,54,width-54), y=clip(mid.y+py*21,15,height-15);
+  const text=(moment?'CPA ':'')+nm(d), sz=small?10:12, w=sz*.61*text.length+12;
+  ctx.fillStyle='#0c191ff2';ctx.fillRect(x-w/2,y-10,w,20);
+  ctx.strokeStyle='#39525d';ctx.lineWidth=1;ctx.strokeRect(x-w/2+.5,y-9.5,w-1,19);
+  writeText(text,{x,y},color,sz,'center',true);
+  return {x:x-w/2,y:y-10,w,h:20};
+}
+const covers=(r,p,m=0)=>p.x>=r.x-m&&p.x<=r.x+r.w+m&&p.y>=r.y-m&&p.y<=r.y+r.h+m;
+const overlaps=(r,s)=>r.x<s.x+s.w+5&&r.x+r.w+5>s.x&&r.y<s.y+s.h+5&&r.y+r.h+5>s.y;
+function fitBox(x,y,w,h){
+  return {x:Math.round(clip(x,4,width-4-w)),y:Math.round(clip(y,small?21:34,height-6-h)),w,h};
+}
+function labelBox(mark,targets,taken){
+  const w=small?75:96,h=small?37:45,p=mark.point,offset=offsets.get(mark.i);
+  if(offset)return fitBox(p.x+offset.x,p.y+offset.y,w,h);
+  const gap=small?13:19;
+  const xdir=p.x<cx?-1:1,ydir=p.y<cy?-1:1;
+  const alignX=d=>d<0?-gap-w:d===0?-w*.5:gap;
+  const alignY=d=>d<0?-gap-h:d===0?-h*.5:gap;
+  let best,bestPenalty=Infinity;
+  // Prefer an outward label without covering the traffic, the red area or the CPA.
+  const positions=[[xdir,ydir],[xdir,-ydir],[-xdir,ydir],[-xdir,-ydir],[xdir,0],[0,ydir],[-xdir,0],[0,-ydir]];
+  for(const [x,y] of positions){
+    const rx=p.x+alignX(x), ry=p.y+alignY(y),box=fitBox(rx,ry,w,h);
+    let cost=(Math.abs(rx-box.x)+Math.abs(ry-box.y))*.12;
+    if(taken.some(b=>overlaps(box,b)))cost+=200;
+    if(targets.some(t=>covers(box,t.point,10)))cost+=300;
+    if(covers(box,screen(round.cp),9))cost+=120;
+    for(const vertex of [...poly,{x:-5,y:-20}])if(covers(box,screen(vertex),7))cost+=40;
+    for(const fix of Object.values(FIXES))if(covers(box,screen(fix),8))cost+=6;
+    if(!viewMode){
+      // Reserve all six minutes so switching the length cannot move a label.
+      for(const f of round.flights)for(let t=0;t<=MAX_SV_SECONDS;t+=20)if(covers(box,screen(linear(f,t)),4))cost+=14;
+    }
+    if(cost<bestPenalty){best=box;bestPenalty=cost;}
+  }
+  return best;
+}
+function drawTargetLabel(mark,rect,selected){
+  const {x,y,w,h}=rect,p=mark.point,f=pilot(mark.i),color=colors[mark.i];
+  const anchor={x:clip(p.x,x,x+w),y:clip(p.y,y+5,y+h-5)};
+  segment(p,anchor,color+'bd',1.1);
+  ctx.fillStyle=selected?'#20343e':'#14262f';ctx.fillRect(x,y,w,h);
+  ctx.strokeStyle=selected?'#7295a5':'#3a5663';ctx.lineWidth=1;ctx.strokeRect(x+.5,y+.5,w-1,h-1);
+  writeText(f.id,{x:x+7,y:y+h*.31},color,small?11.5:13,'left',true);
+  writeText(String(f.fl),{x:x+7,y:y+h*.72},'#e1ebef',small?11:13);
+  writeText(String(f.gs/10),{x:x+w-9,y:y+h*.72},'#b2c5ce',small?11:13,'right');
+}
+function draw(){
+  if(!round||!width||!height)return;
+  drawMap();const v=current();
+  drawTrajectories(v);
+  const targets=round.flights.map((f,i)=>{
+    const point=screen(v?at(v.paths[i],scenarioTime):f);
+    return {i,point,visible:!v||scenarioTime<=v.paths[i].end+.001};
+  });
+  const selected=guess.idx;
+  for(const m of targets){
+    if(!m.visible)continue;
+    const i=m.i,f=pilot(i);
+    for(let k=1;k<=6;k++){
+      const t=scenarioTime-k*3;
+      const pos=t<0?linear(f,t):v?at(v.paths[i],t):f;
+      if(distance(pos,cap)>FIR_RADIUS)continue;
+      ctx.globalAlpha=.78-k*.09;
+      circle(screen(pos),small?1.1:1.55,colors[i],true);
+    }
+    ctx.globalAlpha=1;
+  }
+  const sep=separationOverlay(v,targets);
+  const taken=sep?[sep]:[];
+  const active=targets.filter(t=>t.visible);
+  const boxes=new Map();
+  // Reserve user-positioned labels first. Selected track is always rendered last.
+  for(const t of [...active].sort((a,b)=>Number(offsets.has(b.i))-Number(offsets.has(a.i)))){
+    const box=labelBox(t,targets,taken);boxes.set(t.i,box);taken.push(box);
+  }
+  active.sort((a,b)=>Number(a.i===selected)-Number(b.i===selected));
+  hitBoxes=[];
+  for(const m of active){
+    const rect=boxes.get(m.i);
+    drawTargetLabel(m,rect,m.i===selected);
+    hitBoxes.push({...m,rect});
+  }
+  for(const m of active){
+    const p=m.point, color=colors[m.i];
+    if(m.i===selected)circle(p,10,color+'ab',false,1.2);
+    ctx.fillStyle='#0c1a21';ctx.fillRect(p.x-4,p.y-4,8,8);
+    ctx.fillStyle=color;ctx.fillRect(p.x-3,p.y-3,6,6);
+  }
+}
+function pointer(e){
+  const r=cvs.getBoundingClientRect();
+  return {x:(e.clientX-r.left)*width/r.width,y:(e.clientY-r.top)*height/r.height};
+}
+function hitAt(p){
+  const closestTarget=hitBoxes.filter(h=>distance(h.point,p)<=12)
+    .sort((a,b)=>distance(a.point,p)-distance(b.point,p))[0];
+  if(closestTarget)return {...closestTarget,part:'track'};
+  const label=hitBoxes.slice().reverse().find(h=>covers(h.rect,p,1));
+  return label?{...label,part:'label'}:null;
+}
+cvs.addEventListener('pointerdown',e=>{
+  if(e.button!==0||drag)return;
+  const p=pointer(e),hit=hitAt(p);if(!hit)return;
+  if(playing)stopPlayback();
+  drag={...hit,start:p,pointer:e.pointerId,moved:false};
+  cvs.setPointerCapture(e.pointerId);
+});
+cvs.addEventListener('pointermove',e=>{
+  const p=pointer(e);
+  if(!drag){const hit=hitAt(p);cvs.style.cursor=hit?.part==='label'?'grab':hit&&!viewMode?'pointer':'default';return;}
+  if(e.pointerId!==drag.pointer)return;
+  const dx=p.x-drag.start.x,dy=p.y-drag.start.y;
+  if(Math.hypot(dx,dy)>3)drag.moved=true;
+  if(drag.part==='label'&&drag.moved){
+    const r=drag.rect,b=fitBox(r.x+dx,r.y+dy,r.w,r.h);
+    offsets.set(drag.i,{x:b.x-drag.point.x,y:b.y-drag.point.y});
+    cvs.style.cursor='grabbing';draw();
+  }
+});
+cvs.addEventListener('pointerup',e=>{
+  if(!drag||e.pointerId!==drag.pointer)return;
+  if(!drag.moved&&!viewMode)selectPlane(drag.i);
+  drag=null;cvs.style.cursor='default';
+});
+function clearDrag(){drag=null;cvs.style.cursor='default';}
+cvs.addEventListener('pointercancel',clearDrag);
+cvs.addEventListener('lostpointercapture',clearDrag);
+cvs.addEventListener('dblclick',e=>{
+  const hit=hitAt(pointer(e));
+  if(hit?.part==='label'){offsets.delete(hit.i);draw();}
+});
+function bindGroup(id,callback){
+  $(id).addEventListener('click',event=>{
+    const button=event.target.closest('button');
+    if(button&&!button.disabled)callback(button);
+  });
+}
+bindGroup('first',b=>{guess.first=Number(b.dataset.plane);updateButtons();});
+bindGroup('turn',b=>selectPlane(Number(b.dataset.plane)));
+bindGroup('strips',b=>selectPlane(Number(b.dataset.plane)));
+bindGroup('mode',b=>changeMode(b.dataset.mode));
+bindGroup('direction',b=>{guess.dir=Number(b.dataset.dir);updateButtons();});
+bindGroup('switchView',b=>showResult(b.dataset.view));
+bindGroup('svScale',b=>selectVectorMinutes(Number(b.dataset.min)));
+$('degrees').addEventListener('input',()=>{
+  $('degrees').value=$('degrees').value.replace(/[^0-9]/g,'').slice(0,3);
+  updateButtons();
+});
+$('degrees').addEventListener('focus',e=>e.target.select());
+$('degrees').addEventListener('keydown',e=>{
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();bump(e.key==='ArrowDown'?-5:5);}
+});
+$('less').onclick=()=>bump(-5);
+$('more').onclick=()=>bump(5);
+$('command').onsubmit=e=>{e.preventDefault();grade();};
+$('show').onclick=()=>{counted=true;showResult('sample');};
+$('new').onclick=$('next').onclick=$('exercise').onchange=()=>{
+  newRound();if(window.innerWidth<=780)window.scrollTo(0,0);
+};
+$('retry').onclick=()=>resetTask(true);
+$('routeBtn').onclick=()=>{routesOn=!routesOn;updateControls();draw();};
+$('vectorBtn').onclick=()=>{vectorsOn=!vectorsOn;updateControls();draw();};
+$('wideBtn').onclick=()=>{
+  const on=document.body.classList.toggle('wide');
+  $('wideBtn').querySelector('use').setAttribute('href',on?'#shrinkIcon':'#fullIcon');
+  setPressed($('wideBtn'),on);
+  const title=on?'Zmenšit radar':'Zvětšit radar';
+  $('wideBtn').title=title;$('wideBtn').setAttribute('aria-label',title);
+  for(const el of document.querySelectorAll('.topbar,.brief-panel,.command-panel'))el.inert=on;
+  resize();
+};
+$('time').oninput=e=>seek(Number(e.target.value));
+$('play').onclick=togglePlay;
+$('restart').onclick=()=>seek(0);
+$('jump').onclick=()=>seek(current().cpa.t,true);
+$('help').onclick=()=>{stopPlayback();$('manual').showModal();};
+$('close').onclick=$('got').onclick=()=>$('manual').close();
+$('manual').addEventListener('click',e=>{
+  const r=e.currentTarget.getBoundingClientRect();
+  if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)$('manual').close();
+});
+window.addEventListener('keydown',e=>{
+  if($('manual').open||e.altKey||e.ctrlKey||e.metaKey||e.repeat)return;
+  if(e.key==='Escape'&&document.body.classList.contains('wide')){$('wideBtn').click();return;}
+  if(!viewMode&&!e.target.matches('input,select,textarea')&&!e.target.isContentEditable){
+    const digit=/^[1-6]$/.test(e.key)?e.key:/^Digit[1-6]$/.test(e.code)?e.code.slice(-1):null;
+    if(digit){e.preventDefault();selectVectorMinutes(Number(digit));return;}
+  }
+  if(e.target.matches('input,button,select,textarea'))return;
+  if(viewMode){
+    if(e.code==='Space'){e.preventDefault();togglePlay();}
+    return;
+  }
+  if(document.body.classList.contains('wide'))return;
+  if(e.key==='Enter'){e.preventDefault();grade();}
+});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopPlayback();});
+window.addEventListener('resize',resize);
+if(typeof ResizeObserver!=='undefined'){
+  const observer=new ResizeObserver(resize);observer.observe($('screen'));
+}
+updateScore();
+newRound();
+})();
+</script>
+</body>
+</html>
