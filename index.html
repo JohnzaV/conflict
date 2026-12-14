@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#10191f">
   <meta name="description" content="SimCity Conflict Lab. Dva lety ve stejné hladině, odhad pořadí a jedna zatáčka na rozstup 7 až 10 NM.">
-  <title>SimCity · Conflict Lab 2.2</title>
+  <title>SimCity · Conflict Lab 2.3</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2310191f'/%3E%3Ccircle cx='32' cy='32' r='21' stroke='%2370e0c3' stroke-width='3' fill='none'/%3E%3Cpath d='M32 11V32L48 42' stroke='%2370e0c3' stroke-width='3' fill='none'/%3E%3C/svg%3E">
   <style>
   :root{color-scheme:dark;--bg:#10191f;--panel:#172229;--panel-2:#1d2b33;--radar:#101c23;--line:#2c3c45;--text:#e5ecee;--muted:#a0b0b8;--dim:#72848e;--mint:#83e5ca;--mint-dark:#193e37;--orange:#f3be84;--blue:#8ebdff;--danger:#ff8c90;--font:Inter,ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;--mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace}
@@ -168,6 +168,8 @@ fieldset{padding:0;margin:20px 0 0;border:0;min-inline-size:0}
 legend{display:flex;gap:8px;align-items:center;font-size:14px;font-weight:500;line-height:1.45;padding:0;margin-bottom:10px;color:#dfe9ed}
 legend b{font:12px var(--mono);color:var(--mint);width:20px;height:20px;display:grid;place-items:center;flex-shrink:0;background:#1a3b36;border-radius:50%}
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#first{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+#first .same{font:600 13px var(--font);padding-inline:2px}
 .pair button,.readout button{border:1px solid #344952;background:var(--panel-2);padding:10px 5px;border-radius:5px;font:600 14px var(--mono);color:var(--flight-color,var(--text))}
 .pair button:hover,.readout button:hover{border-color:#5d7a88}
 .pair button[aria-pressed=true]{border-color:var(--flight-color,var(--mint));color:var(--flight-color,var(--mint));background:var(--sel,#1b3c37);box-shadow:inset 0 0 0 .45px var(--flight-color,var(--mint))}
@@ -530,6 +532,7 @@ dialog .send{justify-content:center;padding:10px}
     <h3>Mix</h3>
     <p>V každé trojici dostaneš jednou křížení nad CAP, jednou mimo CAP a jednou úlohu U RESTRICTED. Pořadí se losuje. Konkrétní typ se dozvíš v rozboru.</p>
     <h3>1 · Odhadni pořadí</h3>
+    <p>Na začátku se oba šestiminutové vektory vždy protínají. Rozdíl příletů k průsečíku je 0 sekund až 3 minuty. Pokud tam oba lety dorazí ve stejný okamžik, vyber <strong>Současně</strong>.</p>
     <p>Jedna čárka speedvectoru znamená jednu minutu letu. Krátká příčná ryska na konci každé čárky ukazuje přesnou polohu po celé minutě. Při GS 450 kt (45 v labelu) je to 7,5 NM za minutu.</p>
     <p>Nad radarem zvol 1–6 minut pro obě letadla. Stejně fungují klávesy 1–6 mimo pole pro zadání úhlu nebo headingu. Klepnutím na Speedvector oba vektory skryješ. Pro odhad pořadí porovnej, kolik čárek potřebuje každý let k průsečíku.</p>
     <h3>2 · Vyber jedno letadlo</h3>
@@ -541,6 +544,7 @@ dialog .send{justify-content:center;padding:10px}
     <p>V rozboru porovnáš pokus, původní tratě a příklad řešení. Kliknutím na čas povelu se k němu vrátíš. Pokud se v okamžiku tvého povelu nepodaří najít řešení po 5°, uvidíš označený příklad se zásahem ze startu.</p>
     <p>Pořadí se hodnotí na původních tratích. Vektorovat můžeš kterýkoli let. Cíl je 7–10 NM bez kontaktu s RESTRICTED až k hranici FIR. Rozstup pod 5 NM se zobrazí jako ztráta minima.</p>
     <h3>Model SimCity</h3>
+    <p>U větších časových rozdílů letí letadla často téměř proti sobě. Označení Na vektoru znamená, že letadlo už drží zadaný heading. Bez zásahu je nejmenší rozstup v každé situaci pod 5 NM.</p>
     <p>Letadla drží stálou GS i hladinu. Povel se projeví za 3 sekundy a zatáčka probíhá rychlostí 1,5°/s. Po ní let pokračuje zadaným kurzem. Návrat na trať už do tohoto cvičení nepatří.</p>
   </div>
   <button class="primary send" id="got">Rozumím</button>
@@ -591,6 +595,7 @@ function insidePolygon(p, poly) {
 }
 // Seconds, nautical miles and positive clockwise headings from north.
 const RAD = Math.PI / 180, MAX_SV_MIN = 6, MAX_SV_SECONDS = MAX_SV_MIN*60, DELAY = 3, RATE = 1.5, EPS = 1e-8;
+const SAME_TIME=2, MAX_GAP=180, START_RADIUS=45.5;
 const cap = FIXES.CAP;
 const clip = (x, lo, hi) => Math.min(hi, Math.max(lo, x));
 const pick = arr => arr[Math.floor(Math.random()*arr.length)];
@@ -702,12 +707,26 @@ function evaluate(s,idx,turn,issuedAt=0){
 }
 
 
-// Tracks connect two named fixes. Keep only crossings ahead of both aircraft.
-// The unaltered tracks are clear of RESTRICTED all the way to their exits.
+// The published tracks connect named fixes. A few nearly opposite encounters
+// use an aircraft already on a heading, shown as HDG instead of a fictitious FPL.
 function routeBetween(entry,exit){
   const a=FIXES[entry],b=FIXES[exit];
   return {entry,exit,a,b,h:norm(Math.round(bearing(a,b)/5)*5),
     through:Math.abs(FIR_FIXES.indexOf(entry)-FIR_FIXES.indexOf(exit))===6};
+}
+function reach(cp,h,radius){
+  const projection=cp.x*Math.sin(h*RAD)+cp.y*Math.cos(h*RAD);
+  return Math.sqrt(projection*projection+radius*radius-cp.x*cp.x-cp.y*cp.y)-projection;
+}
+function cataloguePair(routes,cp,kind){
+  const cross=Math.abs(angle(routes[0].h,routes[1].h));
+  // For equal GS, CPA = speed * gap * cos(cross / 2). The slowest pair
+  // gives a conservative upper bound for filtering. Check the real CPA later.
+  const maxGap=4.96*3600/(430*Math.cos(cross*RAD/2));
+  return {routes,cp,kind,maxGap,
+    inbound:routes.map(r=>reach(cp,r.h+180,START_RADIUS)),
+    outbound:routes.map(r=>reach(cp,r.h,FIR_RADIUS)),
+    key:routes.map(r=>r.vectored?'H'+r.h:r.entry+r.exit).sort().join('/')};
 }
 function pairCatalogue(){
   const routes=[];
@@ -717,7 +736,7 @@ function pairCatalogue(){
       if(entryFraction(route.a,route.b)===null)routes.push(route);
     }
   });
-  const result={cap:[],other:[]};
+  const result={cap:{fpl:[],hdg:[]},other:{fpl:[],hdg:[]}};
   for(let i=0;i<routes.length;i++)for(let j=i+1;j<routes.length;j++){
     const a=routes[i], b=routes[j], cross=Math.abs(angle(a.h,b.h));
     if(cross<45||cross>150)continue;
@@ -727,7 +746,17 @@ function pairCatalogue(){
     if(distance(cp,cap)>30 || Math.min(distance(cp,a.a),distance(cp,b.a))<27 ||
       Math.min(distance(cp,a.b),distance(cp,b.b))<17)continue;
     const kind=a.through&&b.through?'cap':'other';
-    result[kind].push({routes:[a,b],cp,kind});
+    result[kind].fpl.push(cataloguePair([a,b],cp,kind));
+    // At 430–470 kt the original 150° crossings cannot produce a three-minute
+    // gap with less than 5 NM at CPA. Rotate one track around the same crossing.
+    if(cross!==150)continue;
+    for(const [fixed,moving] of [[a,b],[b,a]])for(const extra of [5,10,15]){
+      const h=norm(moving.h+Math.sign(angle(fixed.h,moving.h))*extra);
+      const from=advance(cp,h+180,reach(cp,h+180,FIR_RADIUS));
+      const to=advance(cp,h,reach(cp,h,FIR_RADIUS));
+      if(entryFraction(from,to)!==null)continue;
+      result[kind].hdg.push(cataloguePair([fixed,{h,vectored:true}],cp,kind));
+    }
   }
   return result;
 }
@@ -736,18 +765,21 @@ const FLEET=[['BTI1122','A320'],['BAW055','B738'],['SIA321','A359'],['DLH5TA','A
   ['LOT55T','E195'],['AUA344','A320'],['TVS642','B738'],['TAP6694','A21N'],
   ['EZY82K','A320'],['KLM24P','B738'],['RYR34N','B38M'],['AFR61C','A319']];
 function compose(pair,gs,etas,level){
+  if(etas.some(t=>t<=0||t>MAX_SV_SECONDS)||Math.abs(etas[0]-etas[1])>MAX_GAP)return null;
   const choices=FLEET.slice();
   const flights=pair.routes.map((route,i)=>{
     const [id,type]=choices.splice(integer(0,choices.length-1),1)[0];
     const start=advance(pair.cp,route.h+180,gs[i]*etas[i]/3600);
     return {...start,id,type,h:route.h,gs:gs[i],eta:etas[i],fl:level,
-      entry:route.entry,exit:route.exit,through:route.through};
+      entry:route.entry,exit:route.exit,through:route.through,vectored:!!route.vectored};
   });
-  if(flights.some(f=>distance(f,cap)>45.5||insidePolygon(f,poly)))return null;
-  const s={flights,cp:pair.cp,kind:pair.kind,first:etas[0]<etas[1]?0:1};
+  if(flights.some(f=>distance(f,cap)>START_RADIUS+EPS||insidePolygon(f,poly)))return null;
+  const first=etas[0]===etas[1]?SAME_TIME:etas[0]<etas[1]?0:1;
+  const s={flights,cp:pair.cp,kind:pair.kind,first,key:pair.key};
   s.original=flights.map(f=>makePath(f));
   s.baseline=evaluate(s,0,0);
-  if(s.baseline.cpa.d>=4.96 || s.baseline.hit || s.baseline.cpa.end<MAX_SV_SECONDS || distance(...flights)<15)return null;
+  const {cpa,hit}=s.baseline;
+  if(cpa.d>=4.96||cpa.t>MAX_SV_SECONDS||hit||cpa.end<MAX_SV_SECONDS||distance(...flights)<15)return null;
   return s;
 }
 function examplesAt(s,issuedAt){
@@ -771,39 +803,68 @@ function findExamples(s){
   s.blocked=blocked;
   return s;
 }
-function makeScenario(mode,lastPair,inMix=false){
-  for(let trial=0;trial<160;trial++){
-    const kind=mode==='cap'||mode==='other' ? mode : Math.random()<(mode==='zone' ? .55 : .4) ? 'cap' : 'other';
-    const candidate=pick(PAIRS[kind]);
-    if(!candidate)continue;
-    const pair={...candidate,routes:Math.random()<.5?candidate.routes.slice().reverse():candidate.routes};
-    const key=pair.routes.map(r=>r.entry+r.exit).sort().join('/');
-    if(key===lastPair && trial<50)continue;
+// Pick the time gap before trying routes. Rejection sampling on random route
+// pairs would otherwise discard most long gaps and almost all exact ties.
+let gapBag=[],previousBand=-1;
+function nextGap(){
+  if(!gapBag.length)gapBag=Array.from({length:MAX_GAP/30+1},(_,i)=>i);
+  const band=pick(gapBag.filter(n=>n!==previousBand));
+  gapBag.splice(gapBag.indexOf(band),1);
+  previousBand=band;
+  return band===0?0:integer(30*band-29,30*band);
+}
+function startTimes(pair,gs,late,gap){
+  // Leave some line beyond the intersection, even for the later aircraft.
+  let lo=105, hi=MAX_SV_SECONDS-18-gap;
+  for(let i=0;i<2;i++){
+    const shift=i===late?gap:0;
+    lo=Math.max(lo,Math.ceil(MAX_SV_SECONDS-pair.outbound[i]*3600/gs[i])-shift);
+    hi=Math.min(hi,Math.floor(pair.inbound[i]*3600/gs[i])-shift);
+  }
+  if(lo>hi)return null;
+  // At time zero put the crossing inside the solid part of BOTH minute
+  // strokes, clear of the tick and the small gap immediately after it.
+  const insideStroke=t=>t%60>=14&&t%60<=55;
+  const times=[];
+  for(let t=lo;t<=hi;t++)if(insideStroke(t)&&insideStroke(t+gap))times.push(t);
+  if(!times.length)return null;
+  const early=pick(times);
+  return late===0?[early+gap,early]:[early,early+gap];
+}
+function buildEncounter(candidate,gs,late,gap,mode){
+  const eta=startTimes(candidate,gs,late,gap);
+  if(!eta)return null;
+  const reverse=Math.random()<.5;
+  const pair=reverse?{...candidate,routes:candidate.routes.slice().reverse()}:candidate;
+  const s=compose(pair,reverse?gs.slice().reverse():gs,reverse?eta.reverse():eta,integer(28,39)*10);
+  if(!s||!findExamples(s)||(mode==='zone'&&!s.blocked))return null;
+  return s;
+}
+function makeScenario(mode,lastPair,inMix=false,gap=nextGap()){
+  const kinds=mode==='cap'||mode==='other'?[mode]:['cap','other'];
+  const choices={};
+  for(const kind of kinds){
+    const {fpl,hdg}=PAIRS[kind];
+    choices[kind]={fpl:fpl.filter(p=>p.maxGap>=gap),hdg:hdg.filter(p=>p.maxGap>=gap)};
+  }
+  for(let trial=0;trial<120;trial++){
+    const capChance=mode==='zone' ? .55 : .4;
+    const kind=kinds.length===1 ? mode : (Math.random()<capChance ? 'cap' : 'other');
+    const {fpl,hdg}=choices[kind];
+    const useHeading=hdg.length&&(!fpl.length||Math.random()<(trial<40 ? .12 : .6));
+    const candidate=pick(useHeading?hdg:fpl);
+    if(!candidate||(candidate.key===lastPair&&trial<30))continue;
     const gs=[integer(43,47)*10,integer(43,47)*10];
-    const inbound=pair.routes.map((r,i)=>Math.floor((distance(pair.cp,r.a)-4)*3600/gs[i]));
-    const gap=integer(12,56), late=integer(0,1);
-    const latest=Math.min(346-gap,inbound[late]-gap,inbound[1-late]);
-    if(latest<172)continue;
-    const early=integer(Math.min(218,latest-8),latest);
-    const eta=[early,early];eta[late]+=gap;
-    const s=compose(pair,gs,eta,integer(28,39)*10);
-    if(!s||!findExamples(s)||mode==='zone'&&!s.blocked)continue;
-    if(inMix&&mode!=='zone'&&s.blocked&&trial<80)continue;
-    s.key=key;
+    const s=buildEncounter(candidate,gs,integer(0,1),gap,mode);
+    if(!s||(inMix&&mode!=='zone'&&s.blocked&&trial<60))continue;
     return s;
   }
-  // Deterministic reserve using the crossing in the original ACS exercise.
-  const reserve={routes:[routeBetween('KLF','LDZ'),routeBetween('NIT','VOK')],cp:cap,kind:'cap'};
-  for(let gap=15;gap<=45;gap+=5){
-    const s=compose(reserve,[450,460],[273,273+gap],360);
-    if(s&&findExamples(s)&&(mode!=='zone'||s.blocked)&&mode!=='other')return s;
-  }
-  // Continue with the specified exercise even if random draws repeatedly missed it.
-  for(const candidate of PAIRS[mode==='cap'?'cap':'other']){
-    for(const seconds of [205,230,260]){
-      if(candidate.routes.some(r=>distance(r.a,candidate.cp)<(seconds+25)/8+2))continue;
-      const s=compose(candidate,[450,450],[seconds,seconds+25],340);
-      if(s&&findExamples(s)&&(mode!=='zone'||s.blocked))return s;
+  // Retain both the requested exercise and the drawn gap in the reserve.
+  for(const kind of kinds){
+    const {fpl,hdg}=choices[kind];
+    for(const pair of [...hdg,...fpl])for(const late of [0,1]){
+      const s=buildEncounter(pair,[440,440],late,gap,mode);
+      if(s)return s;
     }
   }
   throw Error('Tuto sadu se nepodařilo sestavit. Zvol jiný typ křížení.');
@@ -825,7 +886,7 @@ const modeText={
   mix:'V každé trojici jednou nad CAP, jednou mimo CAP a jednou u RESTRICTED.',
   all:'Náhodná křížení v celé FIR bez pevného pořadí.',
   cap:'Obě původní tratě vedou přes CAP.',
-  other:'Průsečík najdi na spojnicích obvodových bodů.',
+  other:'Průsečík původních tratí leží mimo střed růžice.',
   zone:'Alespoň jedna zatáčka s CPA v cíli vede do červeného prostoru.'
 };
 const current = ()=>viewMode==='mine'?submitted:viewMode==='sample'?round.example:viewMode==='base'?round.baseline:null;
@@ -857,18 +918,20 @@ function updateScore(){
 function setupTraffic(){
   $('sharedFl').textContent='FL'+pilot(0).fl;
   $('strips').innerHTML=round.flights.map((f,i)=>{
-    const stops=f.through?[f.entry,'CAP',f.exit]:[f.entry,f.exit];
+    const stops=f.vectored?['Na vektoru']:f.through?[f.entry,'CAP',f.exit]:[f.entry,f.exit];
     const route=stops.join('<svg aria-hidden="true"><use href="#nextIcon"/></svg>');
     return `<button type="button" class="strip" data-plane="${i}" style="${colour(i)}" aria-pressed="false" aria-label="Vektorovat ${f.id}, FL${f.fl}, heading ${headingText(f.h)}, GS ${f.gs} kt, ${stops.join(' přes ')}">
       <span class="strip-top"><strong>${f.id}</strong><span>${f.type}</span></span>
       <span class="strip-data"><b class="flevel">FL${f.fl}</b><b>HDG ${headingText(f.h)}</b><span class="strip-speed">${f.gs} kt</span></span>
-      <span class="strip-route"><span class="route-label">${route}</span><span class="strip-mode">FPL</span></span>
+      <span class="strip-route"><span class="route-label">${route}</span><span class="strip-mode">${f.vectored?'HDG':'FPL'}</span></span>
     </button>`;
   }).join('');
   for(const name of ['first','turn']){
     $(name).innerHTML=round.flights.map((f,i)=>`<button type="button" data-plane="${i}" style="${colour(i)}" aria-pressed="false">${f.id}</button>`).join('');
   }
-  $('radar').setAttribute('aria-label',`SimCity, FIR 49 NM kolem CAP. ${round.flights.map(f=>f.id+' z '+f.entry+' na '+f.exit+', HDG '+headingText(f.h)+', GS '+f.gs+' kt').join('. ')}. RESTRICTED jižně od CAP je aktivní.`);
+  $('first').insertAdjacentHTML('beforeend',`<button type="button" class="same" data-plane="${SAME_TIME}" aria-pressed="false">Současně</button>`);
+  const describe=f=>f.id+(f.vectored?' na vektoru':' z '+f.entry+' na '+f.exit)+', HDG '+headingText(f.h)+', GS '+f.gs+' kt';
+  $('radar').setAttribute('aria-label',`SimCity, FIR 49 NM kolem CAP. ${round.flights.map(describe).join('. ')}. RESTRICTED jižně od CAP je aktivní.`);
 }
 function inputNumber(){
   const raw=$('degrees').value.trim();
@@ -945,7 +1008,7 @@ function fail(text,element){
 }
 function grade(){
   if(viewMode)return;
-  if(guess.first===null)return fail('Vyber, který let dorazí do průsečíku první.',$('first').firstElementChild);
+  if(guess.first===null)return fail('Vyber první let nebo zvol „Současně“.',$('first').firstElementChild);
   if(guess.idx===null)return fail('Vyber letadlo, kterému změníš kurz.',$('turn').firstElementChild);
   if(guess.mode==='rel'&&guess.dir===null)return fail('Zvol zatáčku vlevo nebo vpravo.',$('direction').firstElementChild);
   const delta=turnValue();
@@ -1015,6 +1078,11 @@ function showResult(which){
   const firstText=mine?(firstRight?'Pořadí správně':'Odhad pořadí nevyšel'):'Původní pořadí';
   const orderColor=mine?(firstRight?'good':'warn'):'';
   const diff=Math.abs(pilot(0).eta-pilot(1).eta);
+  const ordered=o===SAME_TIME?[0,1]:[o,1-o];
+  const gapText=diff<60?diff+' s':Math.floor(diff/60)+' min'+(diff%60?' '+diff%60+' s':'');
+  const arrival=o===SAME_TIME?'Oba lety dorazí <strong>současně</strong> (0&nbsp;s).'
+    :`${labelFlight(o)} dorazí do průsečíku o <strong>${gapText}</strong> dřív.`;
+  const tip=mine&&!firstRight?' Tvůj tip byl '+(attempt.first===SAME_TIME?'„Současně“':pilot(attempt.first).id)+'.':'';
   const cpaText=d<5?'Ztráta minima 5 NM':d<7?'Pod cílem 7 NM':d>10?'Nad cílem 10 NM':'V cíli 7–10 NM';
   const cpaColor=d<5?'bad':band?'good':'warn';
   const comment=base?'Oba lety pokračují původním kurzem.':`${Math.abs(v.turn)}° ${dirWord(v.turn)} z HDG ${headingText(pilot(v.idx).h)}`;
@@ -1028,8 +1096,8 @@ function showResult(which){
     ${timingNote?'<p class="reviewNote">'+timingNote+'</p>':''}
     <section>
       <h3 class="section-label ${orderColor}">${firstText}</h3>
-      <p class="subtle">${labelFlight(o)} je v průsečíku o <strong>${diff} s</strong> dřív.${mine&&!firstRight?' Tip byl '+pilot(attempt.first).id+'.':''}</p>
-      <dl class="timing">${[o,1-o].map(i=>`<div><dt>${pilot(i).id}</dt><dd>${asTime(pilot(i).eta)}</dd></div>`).join('')}</dl>
+      <p class="subtle">${arrival}${tip}</p>
+      <dl class="timing">${ordered.map(i=>`<div><dt>${pilot(i).id}</dt><dd>${asTime(pilot(i).eta)}</dd></div>`).join('')}</dl>
     </section>
     <section>
       <h3 class="section-label ${tone}">${conclusion}</h3>
@@ -1290,13 +1358,17 @@ function drawMap(){
 }
 function drawVector(f,i){
   const ux=Math.sin(f.h*RAD),uy=-Math.cos(f.h*RAD);
-  const gap=clip(scale*f.gs/60*.15,2.5,6.5);
+  const gap=Math.min(scale*f.gs/60*.15,6.5);
   let prev=screen(linear(f,live.time));
   for(let m=1;m<=vectorMinutes;m++){
     // Each endpoint is projected from the aircraft itself. The small visual gap
     // after each minute must never add distance to the next minute's position.
     const tip=screen(linear(f,live.time+m*60));
     const start=m===1?prev:{x:prev.x+ux*gap,y:prev.y+uy*gap};
+    // During motion a minute break can slide across the intersection.
+    // Preserve a fine connecting line there until the crossing has passed.
+    const crossing=f.eta-live.time-(m-1)*60;
+    if(m>1&&crossing>=0&&crossing<=gap*3600/(scale*f.gs))segment(prev,start,colors[i],1);
     const halfTick=(m===vectorMinutes ? 4.1 : 2.65)*(small ? .82 : 1);
     segment(start,tip,colors[i],small?1.45:1.65);
     segment({x:tip.x-uy*halfTick,y:tip.y+ux*halfTick},
@@ -1332,9 +1404,9 @@ function separationOverlay(v,targets){
   const moment=Math.abs(v.cpa.t-scenarioTime)<.09;
   const d=moment?v.cpa.d:distance(a,b)/scale;
   const color=d<5?'#ff8c90':inBand(d)?'#83e5ca':moment?'#f3be84':'#cadbe3';
-  const mid=interpolate(a,b,.5),dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy)||1;
+  const mid=interpolate(a,b,.5),dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy);
   segment(a,b,color,1.5,[3,3]);
-  const px=(dy/len)*(dx<0?-1:1), py=-(dx/len)*(dx<0?-1:1);
+  const px=len<1?0:(dy/len)*(dx<0?-1:1), py=len<1?-1:-(dx/len)*(dx<0?-1:1);
   const x=clip(mid.x+px*21,54,width-54), y=clip(mid.y+py*21,15,height-15);
   const text=(moment?'CPA ':'')+nm(d), sz=small?10:12, w=sz*.61*text.length+12;
   ctx.fillStyle='#0c191ff2';ctx.fillRect(x-w/2,y-10,w,20);
@@ -1429,6 +1501,13 @@ function draw(){
     if(m.i===selected)circle(p,10,color+'ab',false,1.2);
     ctx.fillStyle='#0c1a21';ctx.fillRect(p.x-4,p.y-4,8,8);
     ctx.fillStyle=color;ctx.fillRect(p.x-3,p.y-3,6,6);
+  }
+  // Two colocated targets share a split marker, with both labels visible.
+  if(active.length===2&&distance(targets[0].point,targets[1].point)<1){
+    const {x,y}=targets[0].point;
+    ctx.fillStyle='#0c1a21';ctx.fillRect(x-5,y-5,10,10);
+    ctx.fillStyle=colors[0];ctx.fillRect(x-4,y-4,4,8);
+    ctx.fillStyle=colors[1];ctx.fillRect(x,y-4,4,8);
   }
 }
 function pointer(e){
