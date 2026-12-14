@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#10191f">
   <meta name="description" content="SimCity Conflict Lab. Dva lety ve stejné hladině, odhad pořadí a jedna zatáčka na rozstup 7 až 10 NM.">
-  <title>SimCity · Conflict Lab 2.1</title>
+  <title>SimCity · Conflict Lab 2.2</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2310191f'/%3E%3Ccircle cx='32' cy='32' r='21' stroke='%2370e0c3' stroke-width='3' fill='none'/%3E%3Cpath d='M32 11V32L48 42' stroke='%2370e0c3' stroke-width='3' fill='none'/%3E%3C/svg%3E">
   <style>
   :root{color-scheme:dark;--bg:#10191f;--panel:#172229;--panel-2:#1d2b33;--radar:#101c23;--line:#2c3c45;--text:#e5ecee;--muted:#a0b0b8;--dim:#72848e;--mint:#83e5ca;--mint-dark:#193e37;--orange:#f3be84;--blue:#8ebdff;--danger:#ff8c90;--font:Inter,ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;--mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace}
@@ -133,12 +133,22 @@ dd{margin:0;font:14px var(--mono);color:var(--text);white-space:nowrap}
 .radar-screen{background:var(--radar);position:relative;min-width:0;height:clamp(493px,calc(100dvh - 225px),1260px);overflow:hidden}
 .radar-screen canvas{display:block;width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none}
 #radarFoot{border-top:1px solid var(--line);font-size:13px}
-.brief-foot,.transport{display:flex;align-items:center;padding:11px 16px;min-height:59px;gap:12px}
-.brief-foot{justify-content:space-between}
-.brief-foot>div{display:flex;align-items:center;gap:9px;white-space:nowrap}
-.brief-foot .section-label{font-size:10px}
-.brief-foot b{font-size:15px;font-weight:550;color:var(--mint)}
-.brief-foot .subtle{font-size:12px;text-align:right}
+.motion,.transport{display:flex;align-items:center;padding:11px 16px;min-height:59px;gap:12px}
+.motion{justify-content:space-between}
+.liveActions,.liveRates{display:flex;align-items:center;gap:9px;white-space:nowrap}
+#livePlay{min-width:105px;gap:6px;line-height:1.25;padding:9px 10px;font-size:13px}
+.motion.running #livePlay{background:var(--mint-dark);color:var(--mint);border-color:#3e7165}
+#liveReset{width:30px;height:32px;padding:4px}
+#liveClock{font-size:16px;letter-spacing:.2px;font-variant-numeric:tabular-nums}
+.motion.running #liveClock{color:var(--mint)}
+.liveRates .section-label{font-size:10px;letter-spacing:1px}
+#liveRates{grid-template-columns:repeat(7,minmax(0,1fr))}
+#liveRates button{min-width:32px;padding:0 4px;height:28px;font-size:12px}
+#reviewExercise,#retryNote{margin-top:7px}
+#reviewExercise{color:var(--mint)}
+#assessment .reviewNote{padding:9px 11px;font-size:12px;color:#edcc9d;line-height:1.5;border-left:2px solid var(--orange);background:#352f27;margin:12px 0 0}
+#assessment .orderTime{font:12px var(--mono);padding:6px 0 0;color:var(--blue);text-decoration:underline;text-underline-offset:3px;background:transparent}
+#orderTick{position:absolute;height:13px;border-left:2px solid var(--blue);top:6px;pointer-events:none}
 .transport{gap:8px}
 .transport button,.transport select{font-size:12px;padding:8px;gap:5px}
 .transport .primary{min-width:92px}
@@ -216,10 +226,6 @@ dialog .send{justify-content:center;padding:10px}
  .workspace{grid-template-columns:202px minmax(0,1fr) 270px;gap:12px;padding-left:12px;padding-right:12px}
  .command-panel{padding-left:12px;padding-right:12px}
  .strip{padding-inline:9px}
- .brief-foot{gap:10px;padding:10px}
- .brief-foot>div{display:block}
- .brief-foot b{display:block}
- .brief-foot .subtle{max-width:230px}
  .radar-toolbar{padding-inline:9px}
  .radar-tools{gap:3px}
 }
@@ -230,8 +236,6 @@ dialog .send{justify-content:center;padding:10px}
  .strips{display:grid;grid-template-columns:1fr 1fr}
  .radar-screen{height:clamp(470px,calc(100dvh - 220px),740px)}
  .command-panel{padding:16px 13px 10px}
- .brief-foot .section-label{display:none}
- .brief-foot .subtle{max-width:265px}
  .radar-toolbar{padding-inline:10px}
  .header-actions{gap:8px}
  .frequency{display:none}
@@ -270,10 +274,6 @@ dialog .send{justify-content:center;padding:10px}
  .rules,.results{padding:12px 4px 0}
  .radar-toolbar{height:41px}
  .radar-screen{height:clamp(340px,100vw,650px)}
- .brief-foot{min-height:38px;padding:7px 10px}
- .brief-foot b{font-size:13px}
- .brief-foot .subtle{font-size:11px}
- .brief-foot .section-label{display:block;font-size:9px}
  .transport{min-height:42px;padding-block:6px}
  .transport select{font-size:12px}
  .transport #clock{font-size:13px}
@@ -304,7 +304,6 @@ dialog .send{justify-content:center;padding:10px}
  .radar-tools{gap:3px}
  .tool-button{font-size:11px;gap:4px;padding:7px 5px}
  .radar-tools #routeBtn svg{display:none}
- .brief-foot .subtle{max-width:170px}
  .strip{padding:7px 8px}
  #command{display:flex;flex-direction:column;gap:15px}
  .manoeuvre{display:block}
@@ -324,7 +323,6 @@ dialog .send{justify-content:center;padding:10px}
  .topbar{padding:0 8px}
  .brand h1{font-size:11px}
  .workspace{padding:7px}
- .brief-foot .section-label{display:none}
  .strip-top strong{font-size:13px}
  .strip-data{font-size:11px}
  .tool-button{padding-inline:4px}
@@ -334,20 +332,33 @@ dialog .send{justify-content:center;padding:10px}
 }
 @media(orientation:landscape) and (max-height:540px){
  body.wide .radar-toolbar{height:38px}
- body.wide .brief-foot{min-height:36px;padding:5px 12px}
+ body.wide .motion{min-height:36px;padding:5px 12px}
 }
 @container (max-width:665px){
+ .liveRates .section-label{display:none}
+ .motion{padding-inline:10px;gap:8px}
+ .liveActions{gap:5px}
  .radar-toolbar .frequency{display:none}
  .radar-toolbar{padding-inline:9px}
  .radar-tools{gap:4px}
 }
 @container (max-width:568px){
+ #liveRates button{min-width:28px;font-size:12px;padding:0 3px}
+ #livePlay{min-width:92px;gap:4px;padding-inline:7px;font-size:12px}
  .vectorLong{display:none}
  .vectorShort{display:block}
  .svControls{gap:4px}
  .radar-tools #routeBtn svg{display:none}
 }
 @container (max-width:490px){
+ .motion{flex-wrap:wrap;gap:6px;padding:7px 9px}
+ .liveActions{flex:1}
+ #liveClock{margin-left:auto}
+ .liveRates{width:100%}
+ #liveRates{width:100%;flex:1}
+ #liveRates button{height:30px;min-width:0}
+ #livePlay{min-width:103px}
+ .liveRates .section-label{display:block;font-size:9px}
  .radar-panel .radar-toolbar,body.wide .radar-panel .radar-toolbar{height:auto;flex-wrap:wrap;row-gap:4px;padding:4px 9px 8px}
  .radar-title{margin-right:auto}
  .radar-tools{display:contents}
@@ -359,6 +370,7 @@ dialog .send{justify-content:center;padding:10px}
  .svControls #vectorBtn{padding:9px 6px}
 }
 @container (max-width:340px){
+ .liveRates .section-label{display:none}
  .svControls .vectorLong{display:none}
  .svControls .vectorShort{display:block}
  .svControls .toggle-track{display:block}
@@ -394,8 +406,9 @@ dialog .send{justify-content:center;padding:10px}
     <section class="exercise">
       <label class="section-label" for="exercise">CVIČENÍ</label>
       <select id="exercise">
+        <option value="mix" selected>Mix · všechny typy</option>
         <option value="all">Celá růžice</option><option value="cap">Křížení nad CAP</option>
-        <option value="other">Mimo CAP</option><option value="zone" selected>U RESTRICTED</option>
+        <option value="other">Mimo CAP</option><option value="zone">U RESTRICTED</option>
       </select>
       <p class="subtle" id="scope"></p>
     </section>
@@ -439,15 +452,30 @@ dialog .send{justify-content:center;padding:10px}
       <canvas id="radar" aria-label="Kruhová FIR SimCity. Oba lety můžeš vybrat i v panelu vektorování."></canvas>
     </div>
     <div id="radarFoot">
-      <div class="brief-foot" id="footTask">
-        <div><span class="section-label">CÍLOVÝ ROZSTUP</span><b class="mono">7–10 NM</b></div>
-        <span class="subtle" id="footHint">Kliknutím vybereš letadlo, tažením přesuneš label.</span>
+      <div class="motion" id="footTask" role="group" aria-label="Pohyb cílů v zadání">
+        <div class="liveActions">
+          <button type="button" class="primary" id="livePlay" title="Spustit nebo pozastavit pohyb cílů (mezerník)"><svg aria-hidden="true"><use href="#playIcon"/></svg><span>Spustit</span></button>
+          <button type="button" class="icon-button" id="liveReset" title="Vrátit letadla do výchozích poloh a zastavit čas" aria-label="Vrátit na začátek situace"><svg><use href="#returnIcon"/></svg></button>
+          <span class="mono" id="liveClock" role="timer" aria-label="Čas od začátku situace">00:00</span>
+        </div>
+        <div class="liveRates">
+          <span class="section-label">POHYB CÍLŮ</span>
+          <div class="svScale" id="liveRates" role="group" aria-label="Rychlost pohybu cílů">
+            <button type="button" data-rate="1" aria-pressed="true" title="Reálná GS">1×</button>
+            <button type="button" data-rate="2" aria-pressed="false">2×</button>
+            <button type="button" data-rate="3" aria-pressed="false">3×</button>
+            <button type="button" data-rate="4" aria-pressed="false">4×</button>
+            <button type="button" data-rate="6" aria-pressed="false">6×</button>
+            <button type="button" data-rate="8" aria-pressed="false">8×</button>
+            <button type="button" data-rate="12" aria-pressed="false">12×</button>
+          </div>
+        </div>
       </div>
       <div class="transport" id="transport" hidden>
         <button class="primary" id="play" aria-label="Přehrát od začátku"><svg><use href="#playIcon"/></svg><span>Přehrát</span></button>
         <button class="icon-button" id="restart" title="Zpět na začátek" aria-label="Zpět na začátek"><svg><use href="#returnIcon"/></svg></button>
         <span id="clock" class="mono">00:00</span>
-        <div class="trackbar"><span id="cpaTick"></span><input id="time" type="range" min="0" max="360" step="0.1" value="0" aria-label="Čas rozboru"></div>
+        <div class="trackbar"><span id="orderTick" hidden></span><span id="cpaTick"></span><input id="time" type="range" min="0" max="360" step="0.1" value="0" aria-label="Čas rozboru"></div>
         <select id="speed" aria-label="Rychlost přehrávání"><option value="8">8×</option><option value="16">16×</option><option value="32" selected>32×</option><option value="64">64×</option></select>
         <button id="jump" class="secondary" title="Nejbližší přiblížení">CPA</button>
       </div>
@@ -456,6 +484,7 @@ dialog .send{justify-content:center;padding:10px}
   <aside class="command-panel">
     <form id="command" novalidate>
       <div class="panel-title"><h2>Tvoje řešení</h2><span class="tag mono">7–10 NM</span></div>
+      <p class="tiny" id="retryNote" hidden>Opakování stejné situace se do série nepočítá.</p>
       <fieldset><legend><b>1</b>Kdo bude v průsečíku první?</legend><div class="pair" id="first"></div></fieldset>
       <fieldset><legend><b>2</b>Koho budeš vektorovat?</legend><div class="pair" id="turn"></div></fieldset>
       <fieldset class="manoeuvre"><legend><b>3</b>Kam a o kolik?</legend>
@@ -480,6 +509,7 @@ dialog .send{justify-content:center;padding:10px}
     </form>
     <section id="review" hidden>
       <div class="panel-title"><h2>Rozbor</h2><span id="reviewType" class="section-label"></span></div>
+      <p class="tiny" id="reviewExercise" hidden></p>
       <div id="switchView" class="segmented" role="group" aria-label="Porovnat řešení">
         <button data-view="mine" aria-pressed="true">Můj pokus</button>
         <button data-view="base" aria-pressed="false">Původní</button>
@@ -494,6 +524,11 @@ dialog .send{justify-content:center;padding:10px}
 <dialog id="manual" aria-labelledby="helpTitle">
   <div class="panel-title"><h2 id="helpTitle">Jak trénovat na růžici</h2><button class="icon-button" id="close" aria-label="Zavřít nápovědu"><svg><use href="#closeIcon"/></svg></button></div>
   <div class="helpBody">
+    <h3>Pohyb cílů</h3>
+    <p>Začínáš v pauze. Pod radarem zvol rychlost nebo stiskni Spustit. Při 1× letí obě letadla skutečnou GS, při 3× uběhne za 20 sekund jedna minuta letu. Minutové čárky zůstávají stejně dlouhé.</p>
+    <p>Mezerníkem nebo tlačítkem Pauza pohyb zastavíš. Šipka vedle času vrátí oba lety na start stejné situace. Pokud necháš pohyb zapnutý, rozběhne se i další zadání. Nápověda nebo přepnutí na jinou kartu čas pozastaví.</p>
+    <h3>Mix</h3>
+    <p>V každé trojici dostaneš jednou křížení nad CAP, jednou mimo CAP a jednou úlohu U RESTRICTED. Pořadí se losuje. Konkrétní typ se dozvíš v rozboru.</p>
     <h3>1 · Odhadni pořadí</h3>
     <p>Jedna čárka speedvectoru znamená jednu minutu letu. Krátká příčná ryska na konci každé čárky ukazuje přesnou polohu po celé minutě. Při GS 450 kt (45 v labelu) je to 7,5 NM za minutu.</p>
     <p>Nad radarem zvol 1–6 minut pro obě letadla. Stejně fungují klávesy 1–6 mimo pole pro zadání úhlu nebo headingu. Klepnutím na Speedvector oba vektory skryješ. Pro odhad pořadí porovnej, kolik čárek potřebuje každý let k průsečíku.</p>
@@ -502,7 +537,8 @@ dialog .send{justify-content:center;padding:10px}
     <h3>3 · Zadej zatáčku</h3>
     <p>Zvol stranu a počet stupňů, nebo napiš výsledný heading. Pro heading se použije kratší zatáčka. Úhel lze psát přímo nebo měnit po 5°. Klávesou Enter řešení potvrdíš.</p>
     <h3>Rozbor</h3>
-    <p>CPA je nejmenší vzdálenost mezi letadly, dokud jsou obě ve FIR. V rozboru uvidíš jejich polohy ve stejném okamžiku. Přepínej mezi pokusem, původními tratěmi a příkladem řešení. Přehrávání začíná od nuly, posuvníkem se dá čas měnit.</p>
+    <p>Stiskem Vyhodnotit vydáš povel v aktuálním čase simulace. Pokud letadla bez povelu doletí k nejmenšímu rozstupu (CPA), zobrazí se rozbor původních tratí. Zkusit znovu vrátí stejnou situaci na začátek.</p>
+    <p>V rozboru porovnáš pokus, původní tratě a příklad řešení. Kliknutím na čas povelu se k němu vrátíš. Pokud se v okamžiku tvého povelu nepodaří najít řešení po 5°, uvidíš označený příklad se zásahem ze startu.</p>
     <p>Pořadí se hodnotí na původních tratích. Vektorovat můžeš kterýkoli let. Cíl je 7–10 NM bez kontaktu s RESTRICTED až k hranici FIR. Rozstup pod 5 NM se zobrazí jako ztráta minima.</p>
     <h3>Model SimCity</h3>
     <p>Letadla drží stálou GS i hladinu. Povel se projeví za 3 sekundy a zatáčka probíhá rychlostí 1,5°/s. Po ní let pokračuje zadaným kurzem. Návrat na trať už do tohoto cvičení nepatří.</p>
@@ -563,7 +599,10 @@ const signCross = (a,b,c) => (b.x-a.x)*(c.y-a.y)-(b.y-a.y)*(c.x-a.x);
 const advance = (p,h,d) => ({x:p.x+d*Math.sin(h*RAD),y:p.y+d*Math.cos(h*RAD)});
 const interpolate = (p,q,t) => ({x:p.x+(q.x-p.x)*t,y:p.y+(q.y-p.y)*t});
 const linear = (f,t) => advance(f,f.h,f.gs*t/3600);
-const asTime = t => String(Math.floor(Math.round(t)/60)).padStart(2,'0')+':'+String(Math.round(t)%60).padStart(2,'0');
+const asTime = t => {
+  const second=Math.floor(t+1e-8);
+  return String(Math.floor(second/60)).padStart(2,'0')+':'+String(second%60).padStart(2,'0');
+};
 const nm = d => {
   // Avoid printing an apparent hit on the edge of the target band.
   if((d<7&&d>=6.95)||(d<5&&d>=4.95)) return '< '+(d<5?'5':'7')+' NM';
@@ -593,7 +632,7 @@ function exitFraction(p,q){
   const c=p.x*p.x+p.y*p.y-FIR_RADIUS*FIR_RADIUS;
   return clip((-b+Math.sqrt(Math.max(0,b*b-a*c)))/a,0,1);
 }
-function makePath(f,turn=0){
+function makePath(f,turn=0,issuedAt=0){
   const speed=f.gs/3600;
   let p={x:f.x,y:f.y,t:0,h:f.h}, hit=null;
   const points=[p];
@@ -611,7 +650,9 @@ function makePath(f,turn=0){
     return outside;
   }
   if(turn){
-    const start={...linear(f,DELAY), h:f.h, t:DELAY};
+    // Keep the entire approach in the replay and in the minimum separation.
+    const turnStart=issuedAt+DELAY;
+    const start={...linear(f,turnStart), h:f.h, t:turnStart};
     if(extend(start)) return {points, hit, end:p.t};
     const duration=Math.abs(turn)/RATE, w=Math.sign(turn)*RATE*RAD, a=f.h*RAD;
     // Exact constant-rate arc positions. Only the curved part uses short chords.
@@ -620,7 +661,7 @@ function makePath(f,turn=0){
       const dt=duration*i/count, theta=a+w*dt;
       if(extend({x:start.x+speed/w*(Math.cos(a)-Math.cos(theta)),
                  y:start.y+speed/w*(Math.sin(theta)-Math.sin(a)),
-                 t:DELAY+dt,h:norm(f.h+turn*i/count)})) return {points,hit,end:p.t};
+                 t:turnStart+dt,h:norm(f.h+turn*i/count)})) return {points,hit,end:p.t};
     }
   }
   const span=2*FIR_RADIUS+1;
@@ -653,11 +694,11 @@ function closest(paths){
   }
   return {d,t:time,end};
 }
-function evaluate(s,idx,turn){
+function evaluate(s,idx,turn,issuedAt=0){
   const paths=s.original.slice();
-  if(turn)paths[idx]=makePath(s.flights[idx],turn);
+  if(turn)paths[idx]=makePath(s.flights[idx],turn,issuedAt);
   const cpa=closest(paths),hit=paths.find(p=>p.hit)?.hit??null;
-  return {idx,turn,hdg:norm(s.flights[idx].h+turn),paths,cpa,hit,success:!hit&&inBand(cpa.d)};
+  return {idx,turn,issuedAt,hdg:norm(s.flights[idx].h+turn),paths,cpa,hit,success:!hit&&inBand(cpa.d)};
 }
 
 
@@ -709,23 +750,28 @@ function compose(pair,gs,etas,level){
   if(s.baseline.cpa.d>=4.96 || s.baseline.hit || s.baseline.cpa.end<MAX_SV_SECONDS || distance(...flights)<15)return null;
   return s;
 }
-function findExamples(s){
+function examplesAt(s,issuedAt){
   const valid=[];let blocked=false;
-  for(let delta=5;delta<=45;delta+=5)for(const idx of [0,1])for(const direction of [-1,1]){
-    const v=evaluate(s,idx,delta*direction);
+  const maxAngle=issuedAt>0 ? 90 : 45;
+  for(let delta=5;delta<=maxAngle;delta+=5)for(const idx of [0,1])for(const direction of [-1,1]){
+    const v=evaluate(s,idx,delta*direction,issuedAt);
     if(!inBand(v.cpa.d))continue;
     if(v.hit){blocked=true;continue;}
-    if(v.cpa.t>=v.cpa.end-1 || v.paths[idx].end<MAX_SV_SECONDS)continue;
+    if(v.cpa.t>=v.cpa.end-1 || (issuedAt===0&&v.paths[idx].end<MAX_SV_SECONDS))continue;
     const score=Math.abs(v.cpa.d-8.5)*.8+delta*.075+(idx===s.first ? .35 : 0);
     valid.push({v,score});
   }
-  if(!valid.length)return null;
   valid.sort((a,b)=>a.score-b.score);
-  s.sample=valid[0].v;
+  return {best:valid[0]?.v??null,blocked};
+}
+function findExamples(s){
+  const {best,blocked}=examplesAt(s,0);
+  if(!best)return null;
+  s.sample=best;
   s.blocked=blocked;
   return s;
 }
-function makeScenario(mode,lastPair){
+function makeScenario(mode,lastPair,inMix=false){
   for(let trial=0;trial<160;trial++){
     const kind=mode==='cap'||mode==='other' ? mode : Math.random()<(mode==='zone' ? .55 : .4) ? 'cap' : 'other';
     const candidate=pick(PAIRS[kind]);
@@ -742,6 +788,7 @@ function makeScenario(mode,lastPair){
     const eta=[early,early];eta[late]+=gap;
     const s=compose(pair,gs,eta,integer(28,39)*10);
     if(!s||!findExamples(s)||mode==='zone'&&!s.blocked)continue;
+    if(inMix&&mode!=='zone'&&s.blocked&&trial<80)continue;
     s.key=key;
     return s;
   }
@@ -775,12 +822,28 @@ try {
 } catch { /* Local files may lack persistent storage. */ }
 let scenarioTime=0, playbackEnd=0, playing=false, frameId=0, tickAt=0, fromStart=true;
 const modeText={
-  all:'Střídají se průsečíky nad CAP i v jiných částech FIR.',
+  mix:'V každé trojici jednou nad CAP, jednou mimo CAP a jednou u RESTRICTED.',
+  all:'Náhodná křížení v celé FIR bez pevného pořadí.',
   cap:'Obě původní tratě vedou přes CAP.',
   other:'Průsečík najdi na spojnicích obvodových bodů.',
   zone:'Alespoň jedna zatáčka s CPA v cíli vede do červeného prostoru.'
 };
-const current = ()=>viewMode==='mine'?submitted:viewMode==='sample'?round.sample:viewMode==='base'?round.baseline:null;
+const current = ()=>viewMode==='mine'?submitted:viewMode==='sample'?round.example:viewMode==='base'?round.baseline:null;
+const mixNames={cap:'Křížení nad CAP',other:'Mimo CAP',zone:'U RESTRICTED'};
+let mixQueue=[],previousMix=null;
+function nextType(mode){
+  if(mode!=='mix'){mixQueue=[];previousMix=null;return mode;}
+  if(!mixQueue.length){
+    // Shuffle one of each type, avoiding a repeat across the boundary.
+    const types=Object.keys(mixNames);
+    const first=pick(types.filter(t=>t!==previousMix));
+    const rest=types.filter(t=>t!==first);
+    if(Math.random()<.5)rest.reverse();
+    mixQueue=[first,...rest];
+  }
+  previousMix=mixQueue.shift();
+  return previousMix;
+}
 const pilot = i=>round.flights[i];
 const colour = i=>`--flight-color:${colors[i]};--sel:${colors[i]}18`;
 const dirWord = n=>n<0?'vlevo':'vpravo';
@@ -888,7 +951,9 @@ function grade(){
   const delta=turnValue();
   if(delta===null)return fail(guess.mode==='rel'?'Zadej úhel od 1° do 180°.':'Zadej heading od 000° do 360°.',$('degrees'));
   if(!delta)return fail('Tento heading by kurz nezměnil.',$('degrees'));
-  attempt={...guess};submitted=evaluate(round,guess.idx,delta);
+  if(!captureDecision())return;
+  attempt={...guess};submitted=evaluate(round,guess.idx,delta,live.time);
+  chooseExample();
   if(!counted){
     summary.played++;
     summary.order+=Number(guess.first===round.first);
@@ -899,24 +964,31 @@ function grade(){
   showResult('mine');
 }
 function newRound(){
-  stopPlayback();
-  const next=makeScenario($('exercise').value,round?.key);
+  stopPlayback();freezeMotion();
+  const mode=$('exercise').value,type=nextType(mode);
+  const next=makeScenario(type,round?.key,mode==='mix');
+  next.mode=mode;next.type=type;
   round=next;sequence++;counted=false;
   $('counter').textContent='SITUACE '+String(sequence).padStart(3,'0');
-  $('scope').textContent=modeText[$('exercise').value];
+  $('scope').textContent=modeText[mode];
   setupTraffic();resetTask(false);
 }
 function resetTask(retry){
-  stopPlayback();
+  stopPlayback();freezeMotion();
+  live.time=0;live.elapsed=false;
+  if(retry)live.autoNext=false;
+  round.example=round.sample;
   viewMode=null;scenarioTime=0;
   guess=retry&&attempt?{...attempt}:{first:null,idx:null,dir:null,mode:savedMode};
   if(!retry||!attempt)$('degrees').value=guess.mode==='rel'?'15':'';
   if(!retry){offsets.clear();drag=null;}
+  autoAnchor.clear();
   attempt=null;submitted=null;
   $('review').hidden=true;$('command').hidden=false;
   $('transport').hidden=true;$('footTask').hidden=false;
-  $('footHint').textContent=retry?'Stejná situace · další pokus se do série nepočítá.':'Kliknutím vybereš letadlo, tažením přesuneš label.';
-  updateButtons();updateControls();resize();
+  $('retryNote').hidden=!retry;
+  updateButtons();updateControls();updateMotion();resize();
+  if(live.autoNext)runMotion();
   if(retry&&window.matchMedia('(max-width:780px)').matches)$('scopePanel').scrollIntoView({block:'start'});
 }
 
@@ -925,10 +997,13 @@ function showResult(which){
   if(which==='mine'&&!submitted)return;
   const isNew=viewMode===null;
   viewMode=which;
+  autoAnchor.clear();
   const v=current(), o=round.first, firstRight=attempt&&attempt.first===o;
   const base=which==='base', mine=which==='mine';
   const d=v.cpa.d,band=inBand(d);
   $('reviewType').textContent=base?'BEZ ZÁSAHU':mine?'TVŮJ POKUS':'JEDNA MOŽNOST';
+  $('reviewExercise').hidden=round.mode!=='mix';
+  $('reviewExercise').textContent='Mix · '+(mixNames[round.type]||'');
   $('command').hidden=true;$('review').hidden=false;
   $('footTask').hidden=true;$('transport').hidden=false;
   for(const el of $('switchView').children){
@@ -945,7 +1020,12 @@ function showResult(which){
   const comment=base?'Oba lety pokračují původním kurzem.':`${Math.abs(v.turn)}° ${dirWord(v.turn)} z HDG ${headingText(pilot(v.idx).h)}`;
   const conclusion=base?'Původní tratě':v.hit?'Zásah do RESTRICTED':!band?cpaText:mine&&!firstRight?'Manévr vyšel, pořadí ne':'Manévr vyšel';
   const tone=base?'':v.hit?'bad':!band?cpaColor:mine&&!firstRight?'warn':'good';
+  const earlier=which==='sample'&&v.issuedAt===0&&live.time>0;
+  const timingNote=live.elapsed
+    ? 'Letadla doletěla k CPA bez povelu. Příklad ukazuje zásah ze startu.'
+    : earlier ? 'V čase '+asTime(live.time)+' se nepodařilo najít řešení po 5°. Příklad ukazuje zásah ze startu.' : '';
   $('assessment').innerHTML=`
+    ${timingNote?'<p class="reviewNote">'+timingNote+'</p>':''}
     <section>
       <h3 class="section-label ${orderColor}">${firstText}</h3>
       <p class="subtle">${labelFlight(o)} je v průsečíku o <strong>${diff} s</strong> dřív.${mine&&!firstRight?' Tip byl '+pilot(attempt.first).id+'.':''}</p>
@@ -955,6 +1035,7 @@ function showResult(which){
       <h3 class="section-label ${tone}">${conclusion}</h3>
       ${!base?`<p class="call">${labelFlight(v.idx)} · HDG ${shortHeading(v.hdg)}</p>`:''}
       <p class="subtle">${comment}</p>
+      ${!base?`<button class="orderTime" id="toOrder" title="Přejít k okamžiku povelu">Povel v ${asTime(v.issuedAt)}</button>`:''}
     </section>
     <section>
       <h3 class="section-label">NEJMENŠÍ ROZSTUP</h3>
@@ -964,9 +1045,12 @@ function showResult(which){
       <div class="zone-report ${v.hit?'bad':'good'}">${v.hit?`RESTRICTED · vstup <button class="textLink" id="toHit">${asTime(v.hit.t)}</button>`:'Mimo RESTRICTED až k hranici FIR'}</div>
     </section>`;
   if(v.hit)$('toHit').onclick=()=>seek(v.hit.t);
+  if(!base)$('toOrder').onclick=()=>seek(v.issuedAt);
   playbackEnd=Math.max(v.cpa.end,v.hit?.t??0);
   $('time').max=playbackEnd.toFixed(3);
   $('cpaTick').style.left=(100*v.cpa.t/playbackEnd)+'%';
+  $('orderTick').hidden=base||v.issuedAt===0;
+  $('orderTick').style.left=(100*v.issuedAt/playbackEnd)+'%';
   scenarioTime=v.cpa.t;fromStart=true;updatePlayIcon();
   resize();renderTime();
   if(isNew&&window.matchMedia('(max-width:780px)').matches)$('scopePanel').scrollIntoView({block:'start'});
@@ -1020,9 +1104,103 @@ function togglePlay(){
   fromStart=false;playing=true;tickAt=performance.now();
   updatePlayIcon();renderTime();frameId=requestAnimationFrame(tick);
 }
+// The exercise has its own clock. Replay speed never changes GS, turn rate or SV length.
+const live={time:0,rate:1,running:false,autoNext:false,frame:0,stamp:0,painted:0,elapsed:false};
+const ratePref='simcity-conflict-lab.live-rate';
+const rateValues=Array.from($('liveRates').children,node=>Number(node.dataset.rate));
+try {
+  const saved=Number(localStorage.getItem(ratePref));
+  if(rateValues.includes(saved))live.rate=saved;
+} catch {}
+function updateMotion(){
+  const button=$('livePlay');
+  button.querySelector('use').setAttribute('href',live.running?'#pauseIcon':'#playIcon');
+  button.querySelector('span').textContent=live.running?'Pauza':live.time>0?'Pokračovat':'Spustit';
+  button.setAttribute('aria-label',live.running?'Pozastavit pohyb cílů':'Spustit pohyb cílů');
+  $('footTask').classList.toggle('running',live.running);
+  for(const el of $('liveRates').children)setPressed(el,Number(el.dataset.rate)===live.rate);
+  $('liveClock').textContent=asTime(live.time);
+}
+function advanceMotion(){
+  if(!live.running)return;
+  const now=performance.now();
+  const dt=Math.max(0,now-live.stamp)/1000;
+  live.time=Math.min(round.baseline.cpa.t,live.time+dt*live.rate);
+  live.stamp=now;
+}
+function freezeMotion(){
+  advanceMotion();
+  if(live.frame)cancelAnimationFrame(live.frame);
+  live.frame=0;live.running=false;
+  updateMotion();
+}
+function pauseMotion(){
+  live.autoNext=false;
+  freezeMotion();
+  if(!viewMode)draw();
+}
+function finishUnanswered(){
+  freezeMotion();
+  live.elapsed=true;counted=true;attempt=null;submitted=null;
+  round.example=round.sample;
+  if(document.body.classList.contains('wide'))$('wideBtn').click();
+  showResult('base');
+}
+function motionTick(){
+  live.frame=0;
+  if(!live.running||viewMode)return;
+  advanceMotion();
+  if(live.time>=round.baseline.cpa.t){finishUnanswered();return;}
+  if(live.stamp-live.painted>=1000/30){
+    live.painted=live.stamp;
+    const time=asTime(live.time);
+    if($('liveClock').textContent!==time)$('liveClock').textContent=time;
+    draw();
+  }
+  live.frame=requestAnimationFrame(motionTick);
+}
+function runMotion(rate=live.rate){
+  if(viewMode||!rateValues.includes(rate)||document.hidden||$('manual').open)return;
+  // Credit the interval before a speed change at the previous rate.
+  advanceMotion();
+  if(live.time>=round.baseline.cpa.t){finishUnanswered();return;}
+  live.rate=rate; live.autoNext=true;
+  try {localStorage.setItem(ratePref,String(rate));} catch {}
+  if(!live.running){
+    live.stamp=performance.now();live.running=true;
+    live.frame=requestAnimationFrame(motionTick);
+  }
+  updateMotion();draw();
+}
+function toggleMotion(){
+  if(viewMode)return;
+  if(live.running)pauseMotion();else runMotion();
+}
+function restartMotion(){
+  pauseMotion();
+  live.time=0;live.elapsed=false;
+  updateMotion();draw();
+}
+function captureDecision(){
+  freezeMotion();
+  if(live.time>=round.baseline.cpa.t){finishUnanswered();return false;}
+  return true;
+}
+function chooseExample(){
+  // If the original encounter has become too close, clearly distinguish
+  // a demonstrative early intervention from the user's actual command.
+  const instant=live.time;
+  if(instant===0){round.example=round.sample;return;}
+  const candidate=examplesAt(round,instant).best;
+  round.example=candidate??(submitted?.success ? submitted : round.sample);
+}
+function revealExample(){
+  if(viewMode||!captureDecision())return;
+  counted=true;chooseExample();showResult('sample');
+}
 // SimCity radar. All geographic layers use a single north-up transform.
 const cvs=$('radar'),ctx=cvs.getContext('2d');
-const offsets=new Map();
+const offsets=new Map(), autoAnchor=new Map();
 let width=0,height=0,small=false,scale=1,cx=0,cy=0,drag=null,hitBoxes=[];
 const screen=p=>({x:cx+scale*p.x,y:cy-scale*p.y});
 const mapText=(text,p,color,size,align='left')=>writeText(text,screen(p),color,size,align);
@@ -1096,7 +1274,10 @@ function drawMap(){
   if(!small)writeText('CLASS C   FL125–660',{x:pad,y:pad+20},'#78939f',10);
   const reviewMode=viewMode==='base'?'BEZ ZÁSAHU':viewMode==='mine'?'TVŮJ POKUS':'PŘÍKLAD';
   writeText(viewMode?reviewMode:'FL'+pilot(0).fl+'   ·   2 ACFT',{x:width-pad,y:pad+3},viewMode?'#83e5ca':'#9db3bd',small?9:11,'right');
-  if(!small)writeText(viewMode?'ROZBOR':'ZADÁNÍ',{x:width-pad,y:pad+20},'#7994a0',10,'right');
+  if(!small){
+    const status=viewMode?'ROZBOR':live.running?'POHYB  '+live.rate+'×':live.time>0?'PAUZA':'PŘIPRAVENO';
+    writeText(status,{x:width-pad,y:pad+20},live.running?'#83e5ca':'#8ba4af',10,'right');
+  }
   const y=height-pad-4;
   segment({x:pad,y},{x:pad+scale*10,y},'#8ba5b2');
   for(const x of [pad,pad+scale*10])segment({x,y:y-3},{x,y:y+3},'#8ba5b2');
@@ -1110,11 +1291,11 @@ function drawMap(){
 function drawVector(f,i){
   const ux=Math.sin(f.h*RAD),uy=-Math.cos(f.h*RAD);
   const gap=clip(scale*f.gs/60*.15,2.5,6.5);
-  let prev=screen(f);
+  let prev=screen(linear(f,live.time));
   for(let m=1;m<=vectorMinutes;m++){
     // Each endpoint is projected from the aircraft itself. The small visual gap
     // after each minute must never add distance to the next minute's position.
-    const tip=screen(linear(f,m*60));
+    const tip=screen(linear(f,live.time+m*60));
     const start=m===1?prev:{x:prev.x+ux*gap,y:prev.y+uy*gap};
     const halfTick=(m===vectorMinutes ? 4.1 : 2.65)*(small ? .82 : 1);
     segment(start,tip,colors[i],small?1.45:1.65);
@@ -1126,8 +1307,8 @@ function drawVector(f,i){
 function drawTrajectories(v){
   for(const [i,path] of round.original.entries()){
     if(routesOn&&(!v||v.turn&&v.idx===i)){
-      const route=!v&&vectorsOn?[linear(pilot(i),vectorMinutes*60),path.points.at(-1)]:path.points;
-      plot(route,colors[i]+'77',1.1,[2,4]);
+      const start=v?0:live.time+(vectorsOn?vectorMinutes*60:0);
+      if(start<path.end)plot([linear(pilot(i),start),path.points.at(-1)],colors[i]+'77',1.1,[2,4]);
     }
     if(!v&&vectorsOn) drawVector(pilot(i),i);
   }
@@ -1173,12 +1354,16 @@ function labelBox(mark,targets,taken){
   const xdir=p.x<cx?-1:1,ydir=p.y<cy?-1:1;
   const alignX=d=>d<0?-gap-w:d===0?-w*.5:gap;
   const alignY=d=>d<0?-gap-h:d===0?-h*.5:gap;
-  let best,bestPenalty=Infinity;
+  let best,bestSide,bestPenalty=Infinity;
+  const previous=autoAnchor.get(mark.i);
   // Prefer an outward label without covering the traffic, the red area or the CPA.
   const positions=[[xdir,ydir],[xdir,-ydir],[-xdir,ydir],[-xdir,-ydir],[xdir,0],[0,ydir],[-xdir,0],[0,-ydir]];
   for(const [x,y] of positions){
     const rx=p.x+alignX(x), ry=p.y+alignY(y),box=fitBox(rx,ry,w,h);
     let cost=(Math.abs(rx-box.x)+Math.abs(ry-box.y))*.12;
+    // Keep an automatically placed label on the same side during motion
+    // unless a target, important map feature or the other label is in the way.
+    if(previous&&(x!==previous.x||y!==previous.y))cost+=16;
     if(taken.some(b=>overlaps(box,b)))cost+=200;
     if(targets.some(t=>covers(box,t.point,10)))cost+=300;
     if(covers(box,screen(round.cp),9))cost+=120;
@@ -1186,10 +1371,11 @@ function labelBox(mark,targets,taken){
     for(const fix of Object.values(FIXES))if(covers(box,screen(fix),8))cost+=6;
     if(!viewMode){
       // Reserve all six minutes so switching the length cannot move a label.
-      for(const f of round.flights)for(let t=0;t<=MAX_SV_SECONDS;t+=20)if(covers(box,screen(linear(f,t)),4))cost+=14;
+      for(const f of round.flights)for(let t=0;t<=MAX_SV_SECONDS;t+=20)if(covers(box,screen(linear(f,live.time+t)),4))cost+=14;
     }
-    if(cost<bestPenalty){best=box;bestPenalty=cost;}
+    if(cost<bestPenalty){best=box;bestPenalty=cost;bestSide={x,y};}
   }
+  autoAnchor.set(mark.i,bestSide);
   return best;
 }
 function drawTargetLabel(mark,rect,selected){
@@ -1207,7 +1393,7 @@ function draw(){
   drawMap();const v=current();
   drawTrajectories(v);
   const targets=round.flights.map((f,i)=>{
-    const point=screen(v?at(v.paths[i],scenarioTime):f);
+    const point=screen(v?at(v.paths[i],scenarioTime):linear(f,live.time));
     return {i,point,visible:!v||scenarioTime<=v.paths[i].end+.001};
   });
   const selected=guess.idx;
@@ -1215,8 +1401,8 @@ function draw(){
     if(!m.visible)continue;
     const i=m.i,f=pilot(i);
     for(let k=1;k<=6;k++){
-      const t=scenarioTime-k*3;
-      const pos=t<0?linear(f,t):v?at(v.paths[i],t):f;
+      const t=(v?scenarioTime:live.time)-k*3;
+      const pos=v&&t>=0?at(v.paths[i],t):linear(f,t);
       if(distance(pos,cap)>FIR_RADIUS)continue;
       ctx.globalAlpha=.78-k*.09;
       circle(screen(pos),small?1.1:1.55,colors[i],true);
@@ -1271,7 +1457,8 @@ cvs.addEventListener('pointermove',e=>{
   if(Math.hypot(dx,dy)>3)drag.moved=true;
   if(drag.part==='label'&&drag.moved){
     const r=drag.rect,b=fitBox(r.x+dx,r.y+dy,r.w,r.h);
-    offsets.set(drag.i,{x:b.x-drag.point.x,y:b.y-drag.point.y});
+    const anchor=hitBoxes.find(h=>h.i===drag.i)?.point??drag.point;
+    offsets.set(drag.i,{x:b.x-anchor.x,y:b.y-anchor.y});
     cvs.style.cursor='grabbing';draw();
   }
 });
@@ -1285,7 +1472,7 @@ cvs.addEventListener('pointercancel',clearDrag);
 cvs.addEventListener('lostpointercapture',clearDrag);
 cvs.addEventListener('dblclick',e=>{
   const hit=hitAt(pointer(e));
-  if(hit?.part==='label'){offsets.delete(hit.i);draw();}
+  if(hit?.part==='label'){offsets.delete(hit.i);autoAnchor.delete(hit.i);draw();}
 });
 function bindGroup(id,callback){
   $(id).addEventListener('click',event=>{
@@ -1300,6 +1487,9 @@ bindGroup('mode',b=>changeMode(b.dataset.mode));
 bindGroup('direction',b=>{guess.dir=Number(b.dataset.dir);updateButtons();});
 bindGroup('switchView',b=>showResult(b.dataset.view));
 bindGroup('svScale',b=>selectVectorMinutes(Number(b.dataset.min)));
+bindGroup('liveRates',b=>runMotion(Number(b.dataset.rate)));
+$('livePlay').onclick=toggleMotion;
+$('liveReset').onclick=restartMotion;
 $('degrees').addEventListener('input',()=>{
   $('degrees').value=$('degrees').value.replace(/[^0-9]/g,'').slice(0,3);
   updateButtons();
@@ -1311,7 +1501,7 @@ $('degrees').addEventListener('keydown',e=>{
 $('less').onclick=()=>bump(-5);
 $('more').onclick=()=>bump(5);
 $('command').onsubmit=e=>{e.preventDefault();grade();};
-$('show').onclick=()=>{counted=true;showResult('sample');};
+$('show').onclick=revealExample;
 $('new').onclick=$('next').onclick=$('exercise').onchange=()=>{
   newRound();if(window.innerWidth<=780)window.scrollTo(0,0);
 };
@@ -1331,7 +1521,7 @@ $('time').oninput=e=>seek(Number(e.target.value));
 $('play').onclick=togglePlay;
 $('restart').onclick=()=>seek(0);
 $('jump').onclick=()=>seek(current().cpa.t,true);
-$('help').onclick=()=>{stopPlayback();$('manual').showModal();};
+$('help').onclick=()=>{stopPlayback();if(!viewMode)pauseMotion();$('manual').showModal();};
 $('close').onclick=$('got').onclick=()=>$('manual').close();
 $('manual').addEventListener('click',e=>{
   const r=e.currentTarget.getBoundingClientRect();
@@ -1340,6 +1530,9 @@ $('manual').addEventListener('click',e=>{
 window.addEventListener('keydown',e=>{
   if($('manual').open||e.altKey||e.ctrlKey||e.metaKey||e.repeat)return;
   if(e.key==='Escape'&&document.body.classList.contains('wide')){$('wideBtn').click();return;}
+  if(!viewMode&&e.code==='Space'&&!e.target.matches('select,textarea')&&!e.target.isContentEditable){
+    e.preventDefault();toggleMotion();return;
+  }
   if(!viewMode&&!e.target.matches('input,select,textarea')&&!e.target.isContentEditable){
     const digit=/^[1-6]$/.test(e.key)?e.key:/^Digit[1-6]$/.test(e.code)?e.code.slice(-1):null;
     if(digit){e.preventDefault();selectVectorMinutes(Number(digit));return;}
@@ -1352,7 +1545,9 @@ window.addEventListener('keydown',e=>{
   if(document.body.classList.contains('wide'))return;
   if(e.key==='Enter'){e.preventDefault();grade();}
 });
-document.addEventListener('visibilitychange',()=>{if(document.hidden)stopPlayback();});
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){stopPlayback();if(!viewMode)pauseMotion();}
+});
 window.addEventListener('resize',resize);
 if(typeof ResizeObserver!=='undefined'){
   const observer=new ResizeObserver(resize);observer.observe($('screen'));
